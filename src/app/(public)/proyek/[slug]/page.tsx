@@ -101,8 +101,8 @@ export default function PublicKegiatanDetailPage() {
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-muted-foreground">
         <Droplets className="h-12 w-12 mb-4 opacity-50" />
         <p>Kegiatan tidak ditemukan</p>
-        <Link href="/kegiatan" className="mt-4">
-          <Button variant="outline">Kembali ke Kegiatan</Button>
+        <Link href="/proyek" className="mt-4">
+          <Button variant="outline">Kembali ke Proyek</Button>
         </Link>
       </div>
     );
@@ -125,9 +125,9 @@ export default function PublicKegiatanDetailPage() {
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-br from-[#0d4b4f] to-[#1a7a80] text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link href="/kegiatan" className="inline-flex items-center gap-2 text-white/70 hover:text-white mb-6">
+          <Link href="/proyek" className="inline-flex items-center gap-2 text-white/70 hover:text-white mb-6">
             <ArrowLeft className="h-4 w-4" />
-            Kembali ke Kegiatan
+            Kembali ke Proyek
           </Link>
           <div className="flex flex-wrap items-center gap-3 mb-4">
             <Badge variant={statusBadge(kegiatan.status)}>{kegiatan.status}</Badge>
@@ -311,7 +311,7 @@ export default function PublicKegiatanDetailPage() {
                 )}
 
                 {kegiatan.status === "AKTIF" && (
-                  <Link href={`/donasi?kegiatan=${kegiatan.id}`}>
+                  <Link href="/donasi">
                     <Button className="w-full gradient-accent text-white" size="lg">
                       <Heart className="h-5 w-5" />
                       Donasi untuk Kegiatan Ini

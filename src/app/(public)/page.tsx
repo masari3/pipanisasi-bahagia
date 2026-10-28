@@ -42,6 +42,7 @@ interface Stats {
   totalKegiatan: number;
   totalDana: number;
   totalPenerima: number;
+  totalDonasi: number;
 }
 
 export default function PublicHomePage() {
@@ -50,6 +51,7 @@ export default function PublicHomePage() {
     totalKegiatan: 0,
     totalDana: 0,
     totalPenerima: 0,
+    totalDonasi: 0,
   });
   const [loading, setLoading] = useState(true);
 
@@ -68,6 +70,10 @@ export default function PublicHomePage() {
             ),
             totalPenerima: json.data.reduce(
               (sum: number, k: Kegiatan) => sum + (k.jumlahPenerimaManfaat || 0),
+              0
+            ),
+            totalDonasi: json.data.reduce(
+              (sum: number, k: Kegiatan) => sum + (k._count?.donasis || 0),
               0
             ),
           });
@@ -116,13 +122,13 @@ export default function PublicHomePage() {
               bagi masyarakat yang membutuhkan.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
-              <Link href="/donasi">
+              <Link href="/proyek">
                 <Button size="lg" className="gradient-accent text-white shadow-accent-lg">
                   <Heart className="h-5 w-5" />
                   Donasi Sekarang
                 </Button>
               </Link>
-              <Link href="/kegiatan">
+              <Link href="/proyek">
                 <Button
                   size="lg"
                   variant="outline"
@@ -160,8 +166,8 @@ export default function PublicHomePage() {
                 color: "bg-purple-500",
               },
               {
-                label: "Donatur",
-                value: "150+",
+                label: "Donasi Diterima",
+                value: stats.totalDonasi.toLocaleString("id-ID"),
                 icon: Heart,
                 color: "bg-pink-500",
               },
@@ -247,7 +253,7 @@ export default function PublicHomePage() {
           )}
 
           <div className="text-center mt-8">
-            <Link href="/kegiatan">
+            <Link href="/proyek">
               <Button variant="outline" size="lg">
                 Lihat Semua Kegiatan
                 <ArrowRight className="h-4 w-4" />
@@ -334,7 +340,7 @@ export default function PublicHomePage() {
             air bersih yang layak. Bersama kita bisa membuat perubahan.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/donasi">
+            <Link href="/proyek">
               <Button size="lg" className="gradient-accent text-white shadow-accent-lg">
                 <Heart className="h-5 w-5" />
                 Donasi Sekarang

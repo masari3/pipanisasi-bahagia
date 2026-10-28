@@ -113,7 +113,7 @@ interface KegiatanDetail {
     judul: string;
     tanggal: string;
     status: string;
-    keterangan: string | null;
+    deskripsi: string | null;
   }[];
   dokumentasis: {
     id: string;
@@ -125,7 +125,7 @@ interface KegiatanDetail {
   laporans: {
     id: string;
     judul: string;
-    tipe: string;
+    tipeLaporan: string;
     status: string;
     createdAt: string;
   }[];
@@ -808,7 +808,7 @@ export default function KegiatanDetailPage() {
                         </Badge>
                       </TableCell>
                       <TableCell className="hidden sm:table-cell text-sm text-muted-foreground">
-                        {a.keterangan || "-"}
+                        {a.deskripsi || "-"}
                       </TableCell>
                     </TableRow>
                   ))}

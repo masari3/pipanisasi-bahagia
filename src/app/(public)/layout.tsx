@@ -7,10 +7,6 @@ import {
   Droplets,
   Menu,
   X,
-  Globe,
-  MessageCircle,
-  Share2,
-  Play,
   Mail,
   Phone,
   MapPin,
@@ -20,10 +16,8 @@ import { Button } from "@/components/ui/button";
 const navLinks = [
   { href: "/", label: "Beranda" },
   { href: "/tentang", label: "Tentang Kami" },
-  { href: "/kegiatan", label: "Kegiatan" },
-  { href: "/laporan", label: "Laporan" },
+  { href: "/proyek", label: "Proyek" },
   { href: "/galeri", label: "Galeri" },
-  { href: "/donasi", label: "Donasi" },
 ];
 
 export default function PublicLayout({
@@ -65,7 +59,7 @@ export default function PublicLayout({
             </nav>
 
             <div className="flex items-center gap-2">
-              <Link href="/donasi" className="hidden sm:block">
+              <Link href="/proyek" className="hidden sm:block">
                 <Button size="sm" className="gradient-accent text-white">
                   Donasi Sekarang
                 </Button>
@@ -102,7 +96,7 @@ export default function PublicLayout({
                 </Link>
               ))}
               <Link
-                href="/donasi"
+                href="/proyek"
                 onClick={() => setMobileMenuOpen(false)}
                 className="block"
               >
@@ -146,11 +140,6 @@ export default function PublicLayout({
                     </Link>
                   </li>
                 ))}
-                <li>
-                  <Link href="/kontak" className="hover:text-white transition-colors">
-                    Kontak
-                  </Link>
-                </li>
               </ul>
             </div>
 
@@ -171,17 +160,28 @@ export default function PublicLayout({
                 </li>
               </ul>
               <div className="flex items-center gap-3 mt-4">
-                <a href="#" className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors">
-                  <Globe className="h-4 w-4" />
+                <a
+                  href="mailto:info@pipanisasibahagia.org"
+                  className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+                  aria-label="Kirim email"
+                >
+                  <Mail className="h-4 w-4" />
                 </a>
-                <a href="#" className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors">
-                  <MessageCircle className="h-4 w-4" />
+                <a
+                  href="tel:+6281234567890"
+                  className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+                  aria-label="Telepon"
+                >
+                  <Phone className="h-4 w-4" />
                 </a>
-                <a href="#" className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors">
-                  <Share2 className="h-4 w-4" />
-                </a>
-                <a href="#" className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors">
-                  <Play className="h-4 w-4" />
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=Jl.+Contoh+No.+123,+Jakarta"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+                  aria-label="Lihat lokasi di peta"
+                >
+                  <MapPin className="h-4 w-4" />
                 </a>
               </div>
             </div>

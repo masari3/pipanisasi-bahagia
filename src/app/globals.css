@@ -478,3 +478,8 @@ body {
     0 10px 15px -3px rgba(245, 158, 11, 0.15),
     0 4px 6px -4px rgba(245, 158, 11, 0.1);
 }
+
+/* Utility Classes - Safe Area (bottom nav mobile) */
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}

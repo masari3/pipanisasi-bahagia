@@ -2,13 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  FolderKanban,
-  Wallet,
-  BarChart3,
-  Menu,
-} from "lucide-react";
+import { LayoutDashboard, FolderKanban, Wallet, BarChart3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface MobileNavItem {
@@ -17,12 +11,13 @@ interface MobileNavItem {
   icon: React.ElementType;
 }
 
+// Hanya berisi route dashboard yang benar-benar ada. Menu lengkap tersedia
+// melalui drawer yang dibuka dari tombol hamburger di navbar.
 const mobileNavItems: MobileNavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Kegiatan", href: "/kegiatan", icon: FolderKanban },
-  { label: "Keuangan", href: "/donasi", icon: Wallet },
+  { label: "Donasi", href: "/donasi", icon: Wallet },
   { label: "Laporan", href: "/laporan", icon: BarChart3 },
-  { label: "Menu", href: "/menu", icon: Menu },
 ];
 
 export default function MobileBottomNav() {
