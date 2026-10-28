@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,11 +15,29 @@ type LoginFormData = {
   password: string;
 };
 
-export default function LoginPage() {
+/**
+ * Hanya izinkan redirect internal. Menolak absolute URL (https://...)
+ * dan skema protokol (javascript:, //host) untuk mencegah open redirect.
+ */
+function safeCallbackUrl(value: string | null, fallback: string): string {
+  if (!value) return fallback;
+  if (!value.startsWith("/")) return fallback;
+  if (value.startsWith("//")) return fallback;
+  if (value.startsWith("/\\")) return fallback;
+  return value;
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  const callbackUrl = safeCallbackUrl(
+    searchParams.get("callbackUrl"),
+    "/dashboard"
+  );
 
   const {
     register,
@@ -41,12 +59,18 @@ export default function LoginPage() {
       });
 
       if (result?.error) {
+        // Pesan generik: tidak membedakan "email tidak ada" vs "password salah".
         setError("Email atau password salah");
         return;
       }
 
-      router.push("/dashboard");
-      router.refresh();
+      if (result?.ok) {
+        router.push(callbackUrl);
+        router.refresh();
+        return;
+      }
+
+      setError("Terjadi kesalahan. Silakan coba lagi.");
     } catch {
       setError("Terjadi kesalahan. Silakan coba lagi.");
     } finally {
@@ -58,7 +82,7 @@ export default function LoginPage() {
     <div className="animate-fade-in">
       <div className="flex items-center gap-2 mb-8 lg:hidden">
         <div className="p-2 bg-primary rounded-xl">
-          <Droplets className="h-6 w-6 text-primary-foreground" />
+          <Droplets className="h-5 w-5 text-primary-foreground" />
         </div>
         <span className="text-xl font-bold text-primary">Pipanisasi Bahagia</span>
       </div>
@@ -97,6 +121,7 @@ export default function LoginPage() {
             type="button"
             onClick={() => setShowPassword(!showPassword)}
             className="absolute right-3 top-[38px] text-muted-foreground hover:text-foreground transition-colors"
+            aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
           >
             {showPassword ? (
               <EyeOff className="h-4 w-4" />
@@ -106,14 +131,13 @@ export default function LoginPage() {
           </button>
         </div>
 
-        <div className="flex items-center justify-between">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              className="w-4 h-4 rounded border-input text-primary focus:ring-primary"
-            />
-            <span className="text-sm text-muted-foreground">Ingat saya</span>
-          </label>
+        <div className="flex items-center justify-end">
+          <a
+            href="/auth/forgot-password"
+            className="text-sm text-primary hover:underline"
+          >
+            Lupa password?
+          </a>
         </div>
 
         <Button type="submit" className="w-full" disabled={isLoading}>
@@ -128,5 +152,13 @@ export default function LoginPage() {
         </Button>
       </form>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
   );
 }
