@@ -52,6 +52,21 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
+/**
+ * Batas hari dalam WIB (UTC+7): 00:00 WIB dari tanggal YYYY-MM-DD.
+ * Dipakai filter tanggal agar transaksi dini hari WIB tidak salah rentang
+ * (konsisten dengan modul dashboard).
+ */
+export function wibDayStart(dateOnly: string): Date {
+  return new Date(`${dateOnly}T00:00:00+07:00`)
+}
+
+/** Tanggal YYYY-MM-DD pada hari berikutnya (aritmetika bagian tanggal). */
+export function nextDateOnly(dateOnly: string): string {
+  const [y, m, d] = dateOnly.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10)
+}
+
 export function calculateBalance(danaMasuk: number, danaKeluar: number): number {
   return Math.round((danaMasuk - danaKeluar) * 100) / 100
 }

@@ -39,7 +39,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { formatRupiah, formatDate } from "@/lib/utils";
-import { ITEMS_PER_PAGE } from "@/lib/constants";
+import { ITEMS_PER_PAGE, JENIS_KEGIATAN } from "@/lib/constants";
 
 interface Kegiatan {
   id: string;
@@ -65,7 +65,13 @@ const STATUS_OPTIONS = [
   { value: "PELAKSANAAN", label: "Pelaksanaan" },
   { value: "SELESAI", label: "Selesai" },
   { value: "LAPORAN", label: "Laporan" },
-  { value: "ARSIP", label: "Arsip" },
+  // ARSIP sengaja tidak ada di sini: daftar aktif tidak menampilkan arsip
+  // dan halaman /arsip menyediakan tampilan khusus.
+];
+
+const JENIS_OPTIONS = [
+  { value: "", label: "Semua Jenis" },
+  ...JENIS_KEGIATAN,
 ];
 
 const SORT_OPTIONS = [
@@ -167,6 +173,10 @@ export default function KegiatanPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [jenisFilter, setJenisFilter] = useState("");
+  const [lokasiFilter, setLokasiFilter] = useState("");
+  const [dariTanggal, setDariTanggal] = useState("");
+  const [sampaiTanggal, setSampaiTanggal] = useState("");
   const [sortBy, setSortBy] = useState("createdAt:desc");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -187,6 +197,10 @@ export default function KegiatanPage() {
         limit: String(ITEMS_PER_PAGE),
         search,
         status: statusFilter,
+        jenisKegiatan: jenisFilter,
+        lokasi: lokasiFilter,
+        dariTanggal,
+        sampaiTanggal,
         sortBy: sortField,
         sortOrder,
       });
@@ -204,15 +218,11 @@ export default function KegiatanPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, statusFilter, sortBy]);
+  }, [page, search, statusFilter, jenisFilter, lokasiFilter, dariTanggal, sampaiTanggal, sortBy]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [search, statusFilter, sortBy]);
 
   const handleDelete = async () => {
     setDeleting(true);
@@ -282,20 +292,55 @@ export default function KegiatanPage() {
           <Input
             placeholder="Cari nama atau kode kegiatan..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             className="pl-9"
           />
         </form>
         <Select
           options={STATUS_OPTIONS}
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+        />
+        <Select
+          options={JENIS_OPTIONS}
+          value={jenisFilter}
+          onChange={(e) => { setJenisFilter(e.target.value); setPage(1); }}
         />
         <Select
           options={SORT_OPTIONS}
           value={sortBy}
-          onChange={(e) => setSortBy(e.target.value)}
+          onChange={(e) => { setSortBy(e.target.value); setPage(1); }}
         />
+      </div>
+
+      <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
+        <Input
+          placeholder="Filter lokasi..."
+          value={lokasiFilter}
+          onChange={(e) => { setLokasiFilter(e.target.value); setPage(1); }}
+          className="sm:max-w-[200px]"
+          aria-label="Filter lokasi"
+        />
+        <div className="flex items-center gap-2">
+          <Input
+            type="date"
+            value={dariTanggal}
+            onChange={(e) => { setDariTanggal(e.target.value); setPage(1); }}
+            className="sm:w-[160px]"
+            aria-label="Tanggal dibuat dari"
+          />
+          <span className="text-sm text-muted-foreground">s.d.</span>
+          <Input
+            type="date"
+            value={sampaiTanggal}
+            onChange={(e) => { setSampaiTanggal(e.target.value); setPage(1); }}
+            className="sm:w-[160px]"
+            aria-label="Tanggal dibuat sampai"
+          />
+        </div>
+        <p className="text-xs text-muted-foreground sm:ml-auto">
+          Filter tanggal berlaku pada tanggal kegiatan dibuat
+        </p>
       </div>
 
       {data.length === 0 && !loading ? (

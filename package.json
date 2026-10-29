@@ -14,7 +14,8 @@
     "db:seed": "npx tsx prisma/seed.ts",
     "db:studio": "npx prisma studio",
     "test:auth": "TEST_RATE_LIMIT_OFF=true npx tsx --test tests/auth.test.ts",
-    "test:dashboard": "npx tsx --test tests/dashboard.test.ts"
+    "test:dashboard": "npx tsx --test tests/dashboard.test.ts",
+    "test:kegiatan": "npx tsx --test tests/kegiatan.test.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",

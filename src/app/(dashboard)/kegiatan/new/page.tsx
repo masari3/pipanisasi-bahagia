@@ -34,11 +34,18 @@ const kegiatanSchema = z.object({
   jumlahKk: z.string().optional(),
   panjangPipa: z.string().optional(),
   sumberAir: z.string().optional(),
-});
+}).refine(
+  (data) =>
+    !data.tanggalMulai ||
+    !data.tanggalSelesai ||
+    data.tanggalSelesai >= data.tanggalMulai,
+  {
+    message: "Tanggal selesai tidak boleh lebih awal dari tanggal mulai",
+    path: ["tanggalSelesai"],
+  }
+);
 
-type KegiatanFormData = z.infer<typeof kegiatanSchema>;
-
-const JENIS_OPTIONS = [
+type KegiatanFormData = z.infer<typeof kegiatanSchema>;const JENIS_OPTIONS = [
   { value: "", label: "Pilih Jenis Kegiatan" },
   ...JENIS_KEGIATAN,
 ];

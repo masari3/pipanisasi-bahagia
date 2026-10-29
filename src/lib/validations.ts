@@ -147,3 +147,166 @@ export const resetPasswordSchema = z
     message: 'Konfirmasi password tidak sama',
     path: ['confirmPassword'],
   })
+
+// ---------------------------------------------------------------------------
+// Data Kegiatan (CRUD, filter, arsip) — lihat docs/blueprints/data-kegiatan.md
+// ---------------------------------------------------------------------------
+
+/** Nilai harus sama dengan enum Prisma. */
+export const JENIS_KEGIATAN_VALUES = [
+  'PIPANISASI',
+  'SUMUR',
+  'AIR_BERSIH',
+  'SOSIAL',
+] as const
+
+export const STATUS_KEGIATAN_VALUES = [
+  'DRAFT',
+  'PROPOSAL',
+  'PENGGALANGAN_DANA',
+  'PELAKSANAAN',
+  'SELESAI',
+  'LAPORAN',
+  'ARSIP',
+] as const
+
+/** Kolom yang boleh diurutkan pada daftar kegiatan (whitelist anti-injection). */
+export const KEGIATAN_SORT_FIELDS = [
+  'createdAt',
+  'namaKegiatan',
+  'tanggalMulai',
+  'targetDana',
+] as const
+
+const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/
+
+/** Tanggal `YYYY-MM-DD` yang valid secara kalender; '' / null dianggap kosong. */
+const tanggalOpsi = z
+  .string()
+  .trim()
+  .refine(
+    (v) => {
+      if (v === '') return true
+      if (!DATE_ONLY_RE.test(v)) return false
+      const [y, m, d] = v.split('-').map(Number)
+      const probe = new Date(Date.UTC(y, m - 1, d))
+      return (
+        probe.getUTCFullYear() === y &&
+        probe.getUTCMonth() === m - 1 &&
+        probe.getUTCDate() === d
+      )
+    },
+    { error: 'Format tanggal harus YYYY-MM-DD dan merupakan tanggal valid' }
+  )
+
+/** Angka finit ≥ `min` (string numerik diterima, '' / null → null). */
+function angkaOpsi(label: string, min = 0, max?: number) {
+  let numberSchema = z
+    .number({ error: `${label} harus berupa angka` })
+    .min(min, `${label} harus minimal ${min}`)
+  if (max !== undefined) {
+    numberSchema = numberSchema.max(max, `${label} harus maksimal ${max}`)
+  }
+  return z
+    .preprocess(
+      (v) => {
+        if (v === '' || v === null || v === undefined) return null
+        if (typeof v === 'string') return Number(v)
+        return v
+      },
+      numberSchema.nullable()
+    )
+    .optional()
+}
+
+/** Bila keduanya terisi, tanggal selesai tidak boleh lebih awal dari mulai. */
+function cekUrutanTanggal(data: {
+  tanggalMulai?: string | null
+  tanggalSelesai?: string | null
+}): boolean {
+  const mulai = data.tanggalMulai || null
+  const selesai = data.tanggalSelesai || null
+  if (!mulai || !selesai) return true
+  return selesai >= mulai
+}
+
+const pesanUrutanTanggal = {
+  message: 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai',
+  path: ['tanggalSelesai'] as string[],
+}
+
+/** Enum opsional pada query: nilai kosong (tanpa filter) diizinkan; invalid → fallback. */
+function enumOpsi<const T extends readonly string[]>(values: T) {
+  return z.union([z.enum(values), z.literal('')]).catch('')
+}
+
+/** Field pembuatan kegiatan. Tanpa refine agar bisa di-`partial()` untuk PATCH. */
+const kegiatanFieldSchema = z.object({
+  namaKegiatan: z
+    .string()
+    .trim()
+    .min(1, 'Nama kegiatan harus diisi')
+    .max(200, 'Nama kegiatan terlalu panjang'),
+  jenisKegiatan: z.enum(JENIS_KEGIATAN_VALUES, {
+    error: 'Jenis kegiatan tidak valid',
+  }),
+  deskripsi: z.string().max(5000, 'Deskripsi terlalu panjang').optional(),
+  latarBelakang: z.string().max(5000, 'Latar belakang terlalu panjang').optional(),
+  tujuan: z.string().max(5000, 'Tujuan terlalu panjang').optional(),
+  lokasi: z.string().max(300, 'Lokasi terlalu panjang').optional(),
+  alamat: z.string().max(500, 'Alamat terlalu panjang').optional(),
+  desa: z.string().max(100, 'Desa terlalu panjang').optional(),
+  kecamatan: z.string().max(100, 'Kecamatan terlalu panjang').optional(),
+  kabupaten: z.string().max(100, 'Kabupaten terlalu panjang').optional(),
+  provinsi: z.string().max(100, 'Provinsi terlalu panjang').optional(),
+  latitude: angkaOpsi('Latitude', -90, 90),
+  longitude: angkaOpsi('Longitude', -180, 180),
+  tanggalMulai: tanggalOpsi.nullable().optional(),
+  tanggalSelesai: tanggalOpsi.nullable().optional(),
+  targetDana: angkaOpsi('Target dana'),
+  jumlahPenerimaManfaat: angkaOpsi('Jumlah penerima manfaat'),
+  jumlahMasjid: angkaOpsi('Jumlah masjid'),
+  jumlahKk: angkaOpsi('Jumlah KK'),
+  panjangPipa: angkaOpsi('Panjang pipa'),
+  sumberAir: z.string().max(200, 'Sumber air terlalu panjang').optional(),
+  status: z.enum(STATUS_KEGIATAN_VALUES, {
+    error: 'Status kegiatan tidak valid',
+  }).optional(),
+})
+
+/** Pembuatan kegiatan. Kolom unik (slug/kode) dijamin database + retry. */
+export const kegiatanCreateSchema = kegiatanFieldSchema.refine(
+  cekUrutanTanggal,
+  pesanUrutanTanggal
+)
+
+/**
+ * Perubahan kegiatan (PUT). Semua field opsional — field yang tidak dikirim
+ * tidak diubah. `slug` dan `kodeKegiatan` sengaja tidak ada: keduanya stabil
+ * setelah dibuat agar URL publik /proyek/[slug] tidak mati.
+ */
+export const kegiatanPatchSchema = kegiatanFieldSchema
+  .partial()
+  .extend({
+    namaKegiatan: kegiatanFieldSchema.shape.namaKegiatan
+      .min(1, 'Nama kegiatan harus diisi')
+      .optional(),
+  })
+  .refine(cekUrutanTanggal, pesanUrutanTanggal)
+
+/**
+ * Query daftar kegiatan. Nilai tak valid diabaikan dengan fallback aman
+ * (bukan 400) agar filter UI tidak pernah merusak halaman.
+ */
+export const kegiatanListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(100000).catch(1),
+  limit: z.coerce.number().int().min(1).max(100).catch(10),
+  search: z.string().trim().max(200).catch(''),
+  status: enumOpsi(STATUS_KEGIATAN_VALUES),
+  jenisKegiatan: enumOpsi(JENIS_KEGIATAN_VALUES),
+  lokasi: z.string().trim().max(200).catch(''),
+  dariTanggal: tanggalOpsi.catch(''),
+  sampaiTanggal: tanggalOpsi.catch(''),
+  sortBy: z.enum(KEGIATAN_SORT_FIELDS).catch('createdAt'),
+  sortOrder: z.enum(['asc', 'desc']).catch('desc'),
+})

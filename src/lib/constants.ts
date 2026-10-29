@@ -61,13 +61,12 @@ export const METODE_PEMBAYARAN = [
   { value: 'LAINNYA', label: 'Lainnya' },
 ] as const
 
+// Nilai harus sama dengan enum Prisma `JenisKegiatan` — nilai yang tidak ada
+// di enum membuat create/update kegiatan gagal di server (lihat
+// docs/blueprints/data-kegiatan.md temuan D2).
 export const JENIS_KEGIATAN = [
+  { value: 'PIPANISASI', label: 'Pipanisasi' },
+  { value: 'SUMUR', label: 'Sumur' },
+  { value: 'AIR_BERSIH', label: 'Air Bersih' },
   { value: 'SOSIAL', label: 'Sosial' },
-  { value: 'KEAGAMAAN', label: 'Keagamaan' },
-  { value: 'PENDIDIKAN', label: 'Pendidikan' },
-  { value: 'KESEHATAN', label: 'Kesehatan' },
-  { value: 'LINGKUNGAN', label: 'Lingkungan' },
-  { value: 'BUDAYA', label: 'Budaya' },
-  { value: 'OLAHraga', label: 'Olahraga' },
-  { value: 'LAINNYA', label: 'Lainnya' },
 ] as const

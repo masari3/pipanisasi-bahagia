@@ -2,23 +2,32 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import toast from "react-hot-toast";
 import {
   Archive,
   MapPin,
   Calendar,
-  Wallet,
-  TrendingDown,
   Search,
   ChevronLeft,
   ChevronRight,
   Loader2,
   Eye,
+  ArchiveRestore,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { formatRupiah, formatDate } from "@/lib/utils";
+import { STATUS_KEGIATAN } from "@/lib/constants";
 
 interface KegiatanArsip {
   id: string;
@@ -47,6 +56,9 @@ const STATUS_OPTIONS = [
   { value: "ARSIP", label: "Arsip" },
 ];
 
+/** Status tujuan pemulihan (semua kecuali ARSIP — memulihkan berarti keluar dari arsip). */
+const STATUS_RESTORE_OPTIONS = STATUS_KEGIATAN.filter((s) => s.value !== "ARSIP");
+
 export default function ArsipPage() {
   const [data, setData] = useState<KegiatanArsip[]>([]);
   const [pagination, setPagination] = useState<Pagination>({
@@ -59,6 +71,13 @@ export default function ArsipPage() {
   const [statusFilter, setStatusFilter] = useState("ARSIP");
   const [yearFilter, setYearFilter] = useState("");
   const [search, setSearch] = useState("");
+  const [restoreDialog, setRestoreDialog] = useState<{
+    open: boolean;
+    id: string;
+    name: string;
+  }>({ open: false, id: "", name: "" });
+  const [restoreStatus, setRestoreStatus] = useState("SELESAI");
+  const [restoring, setRestoring] = useState(false);
 
   const fetchArsip = async (page: number = 1) => {
     setLoading(true);
@@ -67,19 +86,18 @@ export default function ArsipPage() {
         page: String(page),
         limit: "10",
         status: statusFilter || "ARSIP",
+        search,
       });
+      // Tahun: filter di server pada tanggal kegiatan dibuat (pagination benar).
+      if (yearFilter) {
+        params.set("dariTanggal", `${yearFilter}-01-01`);
+        params.set("sampaiTanggal", `${yearFilter}-12-31`);
+      }
 
       const res = await fetch(`/api/kegiatan?${params.toString()}`);
       const json = await res.json();
       if (json.success) {
-        let filtered = json.data;
-        if (yearFilter) {
-          filtered = filtered.filter((k: any) => {
-            const date = k.tanggalMulai || k.createdAt;
-            return new Date(date).getFullYear().toString() === yearFilter;
-          });
-        }
-        setData(filtered);
+        setData(json.data);
         setPagination(json.pagination);
       }
     } catch (error) {
@@ -91,17 +109,31 @@ export default function ArsipPage() {
 
   useEffect(() => {
     fetchArsip(1);
-  }, [statusFilter, yearFilter]);
+  }, [statusFilter, yearFilter, search]);
 
-  const filteredData = data.filter((item) => {
-    if (!search) return true;
-    const q = search.toLowerCase();
-    return (
-      item.namaKegiatan.toLowerCase().includes(q) ||
-      item.kodeKegiatan.toLowerCase().includes(q) ||
-      item.lokasi.toLowerCase().includes(q)
-    );
-  });
+  const handleRestore = async () => {
+    if (!restoreStatus) return;
+    setRestoring(true);
+    try {
+      const res = await fetch(`/api/kegiatan/${restoreDialog.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: restoreStatus }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        toast.success("Kegiatan berhasil dipulihkan");
+        setRestoreDialog({ open: false, id: "", name: "" });
+        fetchArsip(pagination.page);
+      } else {
+        toast.error(json.message || "Gagal memulihkan kegiatan");
+      }
+    } catch {
+      toast.error("Gagal memulihkan kegiatan");
+    } finally {
+      setRestoring(false);
+    }
+  };
 
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length: 5 }, (_, i) => currentYear - i);
@@ -152,7 +184,7 @@ export default function ArsipPage() {
         <div className="flex items-center justify-center py-12">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
-      ) : filteredData.length === 0 ? (
+      ) : data.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12 text-muted-foreground">
             <Archive className="h-12 w-12 mb-4 opacity-50" />
@@ -161,7 +193,7 @@ export default function ArsipPage() {
         </Card>
       ) : (
         <div className="grid gap-4">
-          {filteredData.map((kegiatan) => (
+          {data.map((kegiatan) => (
             <Card key={kegiatan.id} className="hover:shadow-md transition-shadow">
               <CardContent className="p-4 sm:p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -205,6 +237,22 @@ export default function ArsipPage() {
                         Lihat
                       </Button>
                     </Link>
+                    {kegiatan.status === "ARSIP" && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setRestoreDialog({
+                            open: true,
+                            id: kegiatan.id,
+                            name: kegiatan.namaKegiatan,
+                          })
+                        }
+                      >
+                        <ArchiveRestore className="h-4 w-4" />
+                        Pulihkan
+                      </Button>
+                    )}
                   </div>
                 </div>
               </CardContent>
@@ -238,6 +286,52 @@ export default function ArsipPage() {
           </div>
         </div>
       )}
+
+      <Dialog
+        open={restoreDialog.open}
+        onOpenChange={(open) =>
+          !open && setRestoreDialog({ open: false, id: "", name: "" })
+        }
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Pulihkan Kegiatan</DialogTitle>
+            <DialogDescription>
+              Kegiatan <span className="font-medium">{restoreDialog.name}</span>{" "}
+              akan dikeluarkan dari arsip. Pilih status tujuan.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <label className="text-sm font-medium" htmlFor="restore-status">
+              Status tujuan
+            </label>
+            <select
+              id="restore-status"
+              value={restoreStatus}
+              onChange={(e) => setRestoreStatus(e.target.value)}
+              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm"
+            >
+              {STATUS_RESTORE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setRestoreDialog({ open: false, id: "", name: "" })}
+            >
+              Batal
+            </Button>
+            <Button onClick={handleRestore} disabled={restoring}>
+              {restoring && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Pulihkan
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
