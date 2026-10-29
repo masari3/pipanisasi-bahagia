@@ -26,10 +26,12 @@ import {
 import { Select } from "@/components/ui/select";
 import { formatDate } from "@/lib/utils";
 import { ITEMS_PER_PAGE } from "@/lib/constants";
+import toast from "react-hot-toast";
 
 interface ProposalItem {
   id: string;
   judul: string;
+  versi: number;
   status: string;
   submittedAt: string | null;
   createdAt: string;
@@ -45,9 +47,9 @@ interface Pagination {
 
 const statusMap: Record<string, { label: string; variant: "default" | "success" | "warning" | "destructive" | "info" }> = {
   DRAFT: { label: "Draft", variant: "warning" },
-  SUBMITTED: { label: "Submitted", variant: "info" },
-  APPROVED: { label: "Approved", variant: "success" },
-  REJECTED: { label: "Rejected", variant: "destructive" },
+  SUBMITTED: { label: "Dalam Review", variant: "info" },
+  APPROVED: { label: "Disetujui", variant: "success" },
+  REJECTED: { label: "Ditolak", variant: "destructive" },
 };
 
 export default function ProposalPage() {
@@ -61,6 +63,7 @@ export default function ProposalPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const fetchProposals = useCallback(async (page: number = 1) => {
     setLoading(true);
@@ -69,6 +72,7 @@ export default function ProposalPage() {
       params.set("page", String(page));
       params.set("limit", String(ITEMS_PER_PAGE));
       if (statusFilter) params.set("status", statusFilter);
+      if (search.trim()) params.set("search", search.trim());
 
       const res = await fetch(`/api/proposal?${params.toString()}`);
       const json = await res.json();
@@ -76,16 +80,20 @@ export default function ProposalPage() {
       if (json.success) {
         setProposals(json.data);
         setPagination(json.pagination);
+        setLoadError("");
+      } else {
+        setLoadError(json.message || "Gagal memuat proposal");
       }
     } catch (error) {
-      console.error("Failed to fetch proposals:", error);
+      setLoadError(error instanceof Error ? error.message : "Gagal memuat proposal");
     } finally {
       setLoading(false);
     }
-  }, [statusFilter]);
+  }, [statusFilter, search]);
 
   useEffect(() => {
-    fetchProposals(1);
+    const timer = window.setTimeout(() => { void fetchProposals(1); }, 0);
+    return () => window.clearTimeout(timer);
   }, [fetchProposals]);
 
   const handleDelete = async (id: string) => {
@@ -94,16 +102,15 @@ export default function ProposalPage() {
       const res = await fetch(`/api/proposal/${id}`, { method: "DELETE" });
       const json = await res.json();
       if (json.success) {
+        toast.success("Draft proposal berhasil dihapus");
         fetchProposals(pagination.page);
+      } else {
+        toast.error(json.message || "Gagal menghapus draft");
       }
     } catch (error) {
-      console.error("Failed to delete proposal:", error);
+      toast.error(error instanceof Error ? error.message : "Gagal menghapus draft");
     }
   };
-
-  const filteredProposals = proposals.filter((p) =>
-    search ? p.judul.toLowerCase().includes(search.toLowerCase()) : true
-  );
 
   return (
     <div className="space-y-6">
@@ -154,7 +161,9 @@ export default function ProposalPage() {
             <div className="flex items-center justify-center py-12">
               <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
             </div>
-          ) : filteredProposals.length === 0 ? (
+          ) : loadError ? (
+            <div role="alert" className="px-4 py-12 text-center text-sm text-destructive">{loadError}</div>
+          ) : proposals.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <FileText className="mb-3 h-12 w-12 text-muted-foreground/50" />
               <p className="text-muted-foreground">Tidak ada proposal ditemukan</p>
@@ -168,16 +177,16 @@ export default function ProposalPage() {
                       <TableHead>Judul</TableHead>
                       <TableHead className="hidden md:table-cell">Kegiatan</TableHead>
                       <TableHead>Status</TableHead>
-                      <TableHead className="hidden sm:table-cell">Submitted At</TableHead>
+                       <TableHead className="hidden sm:table-cell">Dikirim</TableHead>
                       <TableHead className="text-right">Aksi</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredProposals.map((proposal) => (
+                    {proposals.map((proposal) => (
                       <TableRow key={proposal.id}>
                         <TableCell>
                           <div>
-                            <p className="font-medium">{proposal.judul}</p>
+                            <p className="font-medium">{proposal.judul} <span className="text-xs text-muted-foreground">v{proposal.versi}</span></p>
                             <p className="text-xs text-muted-foreground md:hidden">
                               {proposal.kegiatan.namaKegiatan}
                             </p>
@@ -208,14 +217,13 @@ export default function ProposalPage() {
                                 <Eye className="h-4 w-4" />
                               </Button>
                             </Link>
-                            <Button
+                            {proposal.status === "DRAFT" && <Button
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 text-destructive hover:text-destructive"
+                              aria-label="Hapus draft"
                               onClick={() => handleDelete(proposal.id)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
+                            ><Trash2 className="h-4 w-4" /></Button>}
                           </div>
                         </TableCell>
                       </TableRow>

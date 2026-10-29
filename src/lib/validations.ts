@@ -24,6 +24,31 @@ export const proposalSchema = z.object({
   status: z.string().optional(),
 })
 
+const proposalStatuses = ['DRAFT', 'SUBMITTED', 'APPROVED', 'REJECTED'] as const
+
+export const proposalCreateInputSchema = z.object({
+  kegiatanId: z.string().uuid('Kegiatan tidak valid'),
+  judul: z.string().trim().min(3, 'Judul minimal 3 karakter').max(200, 'Judul maksimal 200 karakter'),
+  isi: z.string().trim().min(20, 'Isi proposal minimal 20 karakter').max(50000, 'Isi proposal maksimal 50.000 karakter'),
+  rabId: z.string().uuid('RAB tidak valid').nullable().optional(),
+})
+
+export const proposalPatchInputSchema = z.object({
+  judul: z.string().trim().min(3, 'Judul minimal 3 karakter').max(200, 'Judul maksimal 200 karakter').optional(),
+  isi: z.string().trim().min(20, 'Isi proposal minimal 20 karakter').max(50000, 'Isi proposal maksimal 50.000 karakter').optional(),
+  rabId: z.string().uuid('RAB tidak valid').nullable().optional(),
+  status: z.enum(proposalStatuses).optional(),
+  reviewNote: z.string().trim().max(5000, 'Catatan maksimal 5.000 karakter').optional(),
+}).refine((data) => Object.keys(data).length > 0, 'Tidak ada perubahan yang dikirim')
+
+export const proposalListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(100000).catch(1),
+  limit: z.coerce.number().int().min(1).max(100).catch(10),
+  kegiatanId: z.string().uuid().optional().catch(undefined),
+  status: z.enum(proposalStatuses).optional().catch(undefined),
+  search: z.string().trim().max(200).catch(''),
+})
+
 export const rabItemSchema = z.object({
   nama: z.string().min(1, 'Nama item harus diisi'),
   kategori: z.string().min(1, 'Kategori harus diisi'),
