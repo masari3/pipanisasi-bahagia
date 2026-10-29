@@ -287,14 +287,18 @@ describe('Modul Auth (E2E)', () => {
     })
 
     it('tidak membocorkan hash, password, atau secret di respons', async () => {
+      const email = uniq('bocor')
       const { text } = await api('/api/auth/register', {
         method: 'POST',
-        body: JSON.stringify({ name: 'Uji Bocor', email: uniq('bocor'), password: 'password-kuat' }),
+        body: JSON.stringify({ name: 'Uji Bocor', email, password: 'password-kuat' }),
       })
 
       assert.doesNotMatch(text, /\$2[aby]/, 'tidak boleh memuat bcrypt hash')
       assert.doesNotMatch(text, /"password"\s*:/, 'tidak boleh memuat field password')
       assert.doesNotMatch(text, /NEXTAUTH_SECRET|DATABASE_URL/i)
+
+      // Didaftarkan ke daftar cleanup agar tidak menyisakan akun test.
+      createdEmails.push(email)
     })
   })
 
