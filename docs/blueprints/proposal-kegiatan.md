@@ -7,6 +7,7 @@
 - `Proposal` sudah memiliki `kegiatanId`, `judul`, `isi`, satu `fileUrl`, status `DRAFT | SUBMITTED | APPROVED | REJECTED`, waktu submit/review dan reviewer. Relasi kegiatan adalah many-to-one: satu kegiatan dapat memiliki banyak baris Proposal. Proposal belum berelasi langsung dengan RAB; RAB terhubung ke kegiatan dan dapat dibaca sebagai daftar anggaran proposal.
 - `Laporan` tidak mengacu ke Proposal dan endpoint/halaman laporan saat ini menghasilkan ringkasan dari transaksi kegiatan, bukan dari proposal. Tidak ada relasi versi proposal yang saat ini dipakai laporan.
 - `/api/upload` hanya mensyaratkan login, membolehkan PDF berdasarkan MIME yang dikirim klien, lalu menyimpan di `public/uploads`; file menjadi publik dan tidak ada otorisasi unduh khusus Proposal. Jangan gunakan jalur generik tersebut untuk dokumen proposal.
+- Nilai `fileUrl` Proposal yang sudah tersimpan sebagai URL `/uploads/...` tidak otomatis menjadi kunci private storage baru. Database development yang diaudit memiliki 3 proposal dan 0 lampiran, tetapi lingkungan lain harus memindahkan lampiran lama dengan job migrasi berotorisasi sebelum mengandalkan endpoint unduh privat.
 - Ekspor tersedia lewat `jspdf`/`jspdf-autotable`, tetapi `exportToPDF` hanya tabel generik; belum ada export/cetak proposal khusus.
 - Prisma `migrate status` menyatakan database lokal tidak dikelola Prisma Migrate (belum ada migrasi); tidak boleh reset/baseline database sebagai bagian pekerjaan ini.
 
