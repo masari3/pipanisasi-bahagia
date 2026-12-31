@@ -17,7 +17,7 @@ const env = {
   NEXTAUTH_URL: `http://localhost:${PORT}`,
 }
 
-const FILES = ['tests/auth.test.ts', 'tests/dashboard.test.ts', 'tests/kegiatan.test.ts', 'tests/proposal.test.ts', 'tests/rab.test.ts']
+const FILES = ['tests/auth.test.ts', 'tests/dashboard.test.ts', 'tests/kegiatan.test.ts', 'tests/proposal.test.ts', 'tests/rab.test.ts', 'tests/donatur.test.ts']
 const only = process.argv[2]
 const files = only ? FILES.filter((f) => f.includes(only)) : FILES
 

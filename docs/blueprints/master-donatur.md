@@ -1,6 +1,6 @@
 # Blueprint Menu 7 — Master Donatur
 
-Status: DRAFT untuk persetujuan Abdullah (2027-01-01).
+Status: DISETUJUI Abdullah 2027-01-01 dengan perubahan OPERATOR boleh membaca. Terimplementasi + 5 test E2E hijau.
 
 ## 1. Audit keadaan awal
 
@@ -27,10 +27,9 @@ Status: DRAFT untuk persetujuan Abdullah (2027-01-01).
 
 ## 3. Keputusan bisnis yang diusulkan (perlu persetujuan)
 
-1. **Hak akses:** baca = SUPER_ADMIN, ADMIN, BENDAHARA (data kontak donatur
-   adalah data pribadi; OPERATOR tidak perlu). Tulis (buat/edit) =
-   SUPER_ADMIN, ADMIN, BENDAHARA. Hapus = SUPER_ADMIN, ADMIN saja.
-   ← alternatif: OPERATOR boleh baca untuk keperluan lapangan.
+1. **Hak akses (keputusan Abdullah):** baca = SUPER_ADMIN, ADMIN, BENDAHARA,
+   OPERATOR. Tulis (buat/edit) = SUPER_ADMIN, ADMIN, BENDAHARA.
+   Hapus = SUPER_ADMIN, ADMIN saja.
 2. **Anti-duplikat:** email dan phone (dinormalisasi: email lowercase,
    phone format 62…) unik bila diisi; bentrok → 409 dengan pesan jelas
    menunjuk donatur yang sudah ada. Nama boleh sama (banyak "Hamba Allah").

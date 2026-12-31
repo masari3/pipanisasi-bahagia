@@ -369,3 +369,18 @@ export const rabListQuerySchema = z.object({
   status: z.enum(rabStatuses).optional().catch(undefined),
   search: z.string().trim().max(200).catch(''),
 })
+
+export const donaturInputSchema = z.object({
+  nama: z.string().trim().min(2, 'Nama minimal 2 karakter').max(100),
+  email: z.string().trim().toLowerCase().email('Email tidak valid').max(200).nullable().optional().or(z.literal('')),
+  phone: z.string().trim().max(20).nullable().optional().or(z.literal('')),
+  alamat: z.string().trim().max(500).nullable().optional().or(z.literal('')),
+})
+export const donaturPatchSchema = donaturInputSchema.partial().refine(
+  (d) => Object.keys(d).length > 0, 'Tidak ada perubahan yang dikirim'
+)
+export const donaturListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(100000).catch(1),
+  limit: z.coerce.number().int().min(1).max(100).catch(10),
+  search: z.string().trim().max(200).catch(''),
+})

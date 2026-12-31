@@ -23,7 +23,7 @@ Status menu mengikuti Prompt_NextJS_Pipanisasi.md (24 menu) dan docs/blueprints/
 
 ## Menu berikutnya (urutan Prompt_NextJS_Pipanisasi.md)
 - [x] Menu 6 RAB dan item RAB (blueprint docs/blueprints/rab.md; approve RAB = target dana)
-- [ ] Menu 7 Master donatur (blueprint docs/blueprints/master-donatur.md, menunggu persetujuan)
+- [x] Menu 7 Master donatur (blueprint docs/blueprints/master-donatur.md; operator boleh baca)
 - [ ] Menu 8 Dana masuk / donasi admin
 - [ ] Menu 9 Pengeluaran
 - [ ] Menu 10 Agenda kegiatan

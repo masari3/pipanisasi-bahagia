@@ -1,6 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
+import { useSession } from "next-auth/react";
+import toast from "react-hot-toast";
 import {
   Users,
   Plus,
@@ -35,6 +38,8 @@ interface Donatur {
   phone: string | null;
   alamat: string | null;
   createdAt: string;
+  totalVerified: number;
+  donasiTerakhir: string | null;
   _count: {
     donasis: number;
   };
@@ -64,12 +69,13 @@ export default function DonaturPage() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  useEffect(() => {
-    fetchDonatur(1);
-  }, [debouncedSearch]);
+  const { data: session } = useSession();
+  const role = (session?.user as { role?: string } | undefined)?.role ?? "";
+  const bolehTulis = ["SUPER_ADMIN", "ADMIN", "BENDAHARA"].includes(role);
+  const bolehHapus = ["SUPER_ADMIN", "ADMIN"].includes(role);
+  const [form, setForm] = useState<null | { id?: string; nama: string; email: string; phone: string; alamat: string }>(null);
 
-  const fetchDonatur = async (page: number = 1) => {
-    setLoading(true);
+  const fetchDonatur = useCallback(async (page: number = 1) => {
     try {
       const params = new URLSearchParams({
         page: String(page),
@@ -88,6 +94,31 @@ export default function DonaturPage() {
     } finally {
       setLoading(false);
     }
+  }, [debouncedSearch]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void fetchDonatur(1); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [fetchDonatur]);
+
+  const simpan = async () => {
+    if (!form) return;
+    const res = await fetch(form.id ? `/api/donatur/${form.id}` : "/api/donatur", {
+      method: form.id ? "PUT" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(form),
+    });
+    const json = await res.json();
+    if (json.success) { toast.success(json.message); setForm(null); void fetchDonatur(pagination.page); }
+    else toast.error(json.message || "Gagal menyimpan donatur");
+  };
+
+  const hapus = async (d: Donatur) => {
+    if (!confirm(`Hapus donatur ${d.nama}?`)) return;
+    const res = await fetch(`/api/donatur/${d.id}`, { method: "DELETE" });
+    const json = await res.json();
+    if (json.success) { toast.success(json.message); void fetchDonatur(pagination.page); }
+    else toast.error(json.message || "Gagal menghapus donatur");
   };
 
   return (
@@ -97,11 +128,25 @@ export default function DonaturPage() {
           <h1 className="text-2xl font-bold text-foreground">Donatur</h1>
           <p className="text-muted-foreground">Kelola data donatur</p>
         </div>
-        <Button>
-          <Plus className="h-4 w-4" />
-          Tambah Donatur
-        </Button>
+        {bolehTulis && (
+          <Button onClick={() => setForm({ nama: "", email: "", phone: "", alamat: "" })}>
+            <Plus className="h-4 w-4" /> Tambah Donatur
+          </Button>
+        )}
       </div>
+
+      {form && (
+        <Card><CardContent className="grid gap-3 p-4 sm:grid-cols-2">
+          <Input placeholder="Nama donatur *" value={form.nama} onChange={(e) => setForm({ ...form, nama: e.target.value })} />
+          <Input placeholder="Email (opsional)" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <Input placeholder="No. WhatsApp 08xx (opsional)" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+          <Input placeholder="Alamat (opsional)" value={form.alamat} onChange={(e) => setForm({ ...form, alamat: e.target.value })} />
+          <div className="flex gap-2 sm:col-span-2">
+            <Button onClick={simpan}>Simpan</Button>
+            <Button variant="outline" onClick={() => setForm(null)}>Batal</Button>
+          </div>
+        </CardContent></Card>
+      )}
 
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -133,6 +178,7 @@ export default function DonaturPage() {
                     <TableHead className="hidden md:table-cell">Email</TableHead>
                     <TableHead className="hidden lg:table-cell">Telepon</TableHead>
                     <TableHead className="text-center">Jumlah Donasi</TableHead>
+                    <TableHead className="hidden text-right md:table-cell">Total Terverifikasi</TableHead>
                     <TableHead className="text-right">Aksi</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -162,17 +208,22 @@ export default function DonaturPage() {
                       <TableCell className="text-center">
                         <Badge variant="secondary">{donatur._count.donasis}x</Badge>
                       </TableCell>
+                      <TableCell className="hidden text-right font-medium md:table-cell">{formatRupiah(donatur.totalVerified)}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-1">
-                          <Button variant="ghost" size="icon" title="Lihat">
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" title="Edit">
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" title="Hapus">
-                            <Trash2 className="h-4 w-4 text-destructive" />
-                          </Button>
+                          <Link href={`/donatur/${donatur.id}`}>
+                            <Button variant="ghost" size="icon" title="Lihat"><Eye className="h-4 w-4" /></Button>
+                          </Link>
+                          {bolehTulis && (
+                            <Button variant="ghost" size="icon" title="Edit" onClick={() => setForm({ id: donatur.id, nama: donatur.nama, email: donatur.email ?? "", phone: donatur.phone ?? "", alamat: donatur.alamat ?? "" })}>
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                          )}
+                          {bolehHapus && (
+                            <Button variant="ghost" size="icon" title="Hapus" onClick={() => hapus(donatur)}>
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>
