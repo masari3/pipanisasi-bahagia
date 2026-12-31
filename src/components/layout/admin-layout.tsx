@@ -7,11 +7,12 @@ import Navbar from "./navbar";
 import MobileBottomNav from "./mobile-nav";
 
 function AdminLayoutInner({ children }: { children: React.ReactNode }) {
-  const { collapsed } = useSidebar();
+  const { collapsed, mobileOpen, setMobileOpen } = useSidebar();
 
   return (
     <div className="min-h-screen bg-gray-50">
       <Sidebar />
+      {mobileOpen && <button type="button" aria-label="Tutup navigasi" onClick={() => setMobileOpen(false)} className="fixed inset-0 z-50 bg-slate-950/40 md:hidden" />}
       <div
         className={cn(
           "transition-all duration-300",
