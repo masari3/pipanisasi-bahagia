@@ -12,7 +12,7 @@ import { auth } from '@/lib/auth'
  */
 
 // Rute yang boleh diakses tanpa login.
-const PUBLIC_PATHS = ['/', '/proyek', '/galeri', '/tentang', '/auth']
+const PUBLIC_PATHS = ['/', '/proyek', '/galeri', '/tentang', '/transparansi', '/berdonasi', '/kontak', '/auth']
 
 function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some(

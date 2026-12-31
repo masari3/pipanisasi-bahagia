@@ -311,7 +311,7 @@ export default function PublicKegiatanDetailPage() {
                 )}
 
                 {kegiatan.status === "AKTIF" && (
-                  <Link href="/donasi">
+                  <Link href="/berdonasi">
                     <Button className="w-full gradient-accent text-white" size="lg">
                       <Heart className="h-5 w-5" />
                       Donasi untuk Kegiatan Ini

@@ -118,268 +118,167 @@ async function main() {
   await prisma.userRole.create({ data: { userId: bendahara.id, roleId: roles[2].id } });
   await prisma.userRole.create({ data: { userId: operator.id, roleId: roles[3].id } });
 
-  // Create Kegiatan
-  const kegiatan1 = await prisma.kegiatan.create({
-    data: {
-      kodeKegiatan: 'PB-0031',
-      namaKegiatan: 'Pipanisasi Bahagia #31',
-      slug: 'pipanisasi-bahagia-31',
-      jenisKegiatan: 'PIPANISASI' as const,
-      deskripsi: 'Pembangunan jaringan pipa air bersih untuk warga Dukuh Candi Krikil, Penggung, Boyolali. Kegiatan ini bertujuan untuk menyediakan akses air bersih yang layak bagi masyarakat setempat.',
-      latarBelakang: 'Masyarakat Dukuh Candi Krikil masih mengalami kesulitan dalam mendapatkan akses air bersih yang layak. Sumber air utama berupa sumur dangkas yang kualitasnya kurang memadai.',
-      tujuan: 'Menyediakan akses air bersih yang layak dan berkelanjutan bagi seluruh warga Dukuh Candi Krikil.',
-      lokasi: 'Dukuh Candi Krikil',
-      alamat: 'Dukuh Candi Krikil, Penggung, Boyolali',
-      desa: 'Penggung',
-      kecamatan: 'Boyolali',
-      kabupaten: 'Boyolali',
-      provinsi: 'Jawa Tengah',
-      latitude: -7.5333,
-      longitude: 110.6,
-      tanggalMulai: new Date('2026-08-01'),
-      tanggalSelesai: new Date('2026-09-30'),
-      status: 'PELAKSANAAN' as const,
-      targetDana: 50000000,
-      danaTerkumpul: 44650000,
-      totalPengeluaran: 38612000,
-      saldo: 6038000,
-      jumlahPenerimaManfaat: 150,
-      jumlahMasjid: 2,
-      jumlahKk: 45,
-      panjangPipa: 1200,
-      sumberAir: 'Sumur Bor',
-      createdBy: superAdmin.id,
-    }
-  });
-
-  const kegiatan2 = await prisma.kegiatan.create({
-    data: {
-      kodeKegiatan: 'PB-0032',
-      namaKegiatan: 'Pipanisasi Bahagia #32',
-      slug: 'pipanisasi-bahagia-32',
-      jenisKegiatan: 'PIPANISASI' as const,
-      deskripsi: 'Pembangunan jaringan pipa air bersih untuk warga Dukuh Krajan, Penggung, Boyolali.',
-      latarBelakang: 'Masyarakat Dukuh Krajan membutuhkan akses air bersih yang lebih baik.',
-      tujuan: 'Menyediakan akses air bersih bagi warga Dukuh Krajan.',
-      lokasi: 'Dukuh Krajan',
-      alamat: 'Dukuh Krajan, Penggung, Boyolali',
-      desa: 'Penggung',
-      kecamatan: 'Boyolali',
-      kabupaten: 'Boyolali',
-      provinsi: 'Jawa Tengah',
-      latitude: -7.5340,
-      longitude: 110.6010,
-      tanggalMulai: new Date('2026-09-01'),
-      tanggalSelesai: new Date('2026-11-30'),
-      status: 'PENGGALANGAN_DANA' as const,
-      targetDana: 60000000,
-      danaTerkumpul: 25000000,
-      totalPengeluaran: 0,
-      saldo: 25000000,
-      jumlahPenerimaManfaat: 200,
-      jumlahMasjid: 1,
-      jumlahKk: 55,
-      panjangPipa: 1500,
-      sumberAir: 'Sumur Bor',
-      createdBy: superAdmin.id,
-    }
-  });
-
-  const kegiatan3 = await prisma.kegiatan.create({
-    data: {
-      kodeKegiatan: 'PB-0033',
-      namaKegiatan: 'Pipanisasi Bahagia #33',
-      slug: 'pipanisasi-bahagia-33',
-      jenisKegiatan: 'SUMUR' as const,
-      deskripsi: 'Pembangunan sumur bor untuk Masjid Al Iman.',
-      latarBelakang: 'Masjid Al Iman membutuhkan suplai air yang memadai untuk kebutuhan jamaah.',
-      tujuan: 'Membangun sumur bor di Masjid Al Iman.',
-      lokasi: 'Masjid Al Iman',
-      alamat: 'Masjid Al Iman, Sragen',
-      desa: 'Sragen',
-      kecamatan: 'Sragen',
-      kabupaten: 'Sragen',
-      provinsi: 'Jawa Tengah',
-      latitude: -7.4281,
-      longitude: 111.0253,
-      tanggalMulai: new Date('2026-10-01'),
-      tanggalSelesai: new Date('2026-12-31'),
-      status: 'PROPOSAL' as const,
-      targetDana: 35000000,
-      danaTerkumpul: 0,
-      totalPengeluaran: 0,
-      saldo: 0,
-      jumlahPenerimaManfaat: 300,
-      jumlahMasjid: 1,
-      jumlahKk: 0,
-      panjangPipa: 0,
-      sumberAir: 'Sumur Bor',
-      createdBy: superAdmin.id,
-    }
-  });
-
-  // Create Proposals
-  await prisma.proposal.create({
-    data: {
-      kegiatanId: kegiatan1.id,
-      judul: 'Proposal Pipanisasi Bahagia #31 - Dukuh Candi Krikil',
-      isi: 'Proposal kegiatan pipanisasi untuk Dukuh Candi Krikil, Penggung, Boyolali. Kegiatan ini meliputi pembangunan jaringan pipa air bersih sepanjang 1.2 km dengan sumber air dari sumur bor.',
-      status: 'APPROVED' as const,
-      submittedAt: new Date('2026-07-15'),
-      reviewedAt: new Date('2026-07-20'),
-      reviewedBy: superAdmin.id,
-    }
-  });
-
-  await prisma.proposal.create({
-    data: {
-      kegiatanId: kegiatan2.id,
-      judul: 'Proposal Pipanisasi Bahagia #32 - Dukuh Krajan',
-      isi: 'Proposal kegiatan pipanisasi untuk Dukuh Krajan, Penggung, Boyolali.',
-      status: 'APPROVED' as const,
-      submittedAt: new Date('2026-08-15'),
-      reviewedAt: new Date('2026-08-20'),
-      reviewedBy: superAdmin.id,
-    }
-  });
-
-  await prisma.proposal.create({
-    data: {
-      kegiatanId: kegiatan3.id,
-      judul: 'Proposal Pembangunan Sumur Bor Masjid Al Iman',
-      isi: 'Proposal pembangunan sumur bor untuk Masjid Al Iman, Sragen.',
-      status: 'SUBMITTED' as const,
-      submittedAt: new Date('2026-09-10'),
-    }
-  });
-
-  // Create RAB for kegiatan1
-  const rab1 = await prisma.rab.create({
-    data: {
-      kegiatanId: kegiatan1.id,
-      kodeRab: 'RAB-0031',
-      judul: 'RAB Pipanisasi Bahagia #31',
-      total: 45000000,
-      status: 'APPROVED' as const,
-    }
-  });
-
-  await prisma.rabItem.createMany({
-      data: [
-      { rabId: rab1.id, namaItem: 'Pipa PVC 4"', kategori: 'MATERIAL' as const, volume: 17, satuan: 'roll', hargaSatuan: 450000, jumlah: 7650000, keterangan: '17 roll pipa PVC diameter 4 inci' },
-      { rabId: rab1.id, namaItem: 'Coupler Reducer', kategori: 'MATERIAL' as const, volume: 50, satuan: 'pcs', hargaSatuan: 15000, jumlah: 750000, keterangan: 'Sambungan pipa' },
-      { rabId: rab1.id, namaItem: 'Klep dan Fitting', kategori: 'MATERIAL' as const, volume: 30, satuan: 'pcs', hargaSatuan: 25000, jumlah: 750000, keterangan: 'Klep dan aksesoris pipa' },
-      { rabId: rab1.id, namaItem: 'Biaya Bor Sumur', kategori: 'MATERIAL' as const, volume: 1, satuan: 'unit', hargaSatuan: 12000000, jumlah: 12000000, keterangan: 'Biaya pembuatan sumur bor' },
-      { rabId: rab1.id, namaItem: 'Biaya Instalasi', kategori: 'TENAGA' as const, volume: 1, satuan: 'paket', hargaSatuan: 8000000, jumlah: 8000000, keterangan: 'Biaya tenaga kerja instalasi' },
-      { rabId: rab1.id, namaItem: 'Transportasi', kategori: 'TRANSPORTASI' as const, volume: 5, satuan: 'trip', hargaSatuan: 500000, jumlah: 2500000, keterangan: 'Biaya transportasi material' },
-      { rabId: rab1.id, namaItem: 'Konsumsi Relawan', kategori: 'KONSUMSI' as const, volume: 20, satuan: 'orang', hargaSatuan: 25000, jumlah: 500000, keterangan: 'Konsumsi relawan lapangan' },
-      { rabId: rab1.id, namaItem: 'Lain-lain', kategori: 'LAINNYA' as const, volume: 1, satuan: 'paket', hargaSatuan: 12100000, jumlah: 12100000, keterangan: 'Biaya tak terduga dan lain-lain' },
-    ]
-  });
-
-  // Create RAB for kegiatan2
-  const rab2 = await prisma.rab.create({
-    data: {
-      kegiatanId: kegiatan2.id,
-      kodeRab: 'RAB-0032',
-      judul: 'RAB Pipanisasi Bahagia #32',
-      total: 55000000,
-      status: 'DRAFT' as const,
-    }
-  });
-
-  // Create Donatur
-  const donaturs = await Promise.all([
-    prisma.donatur.create({ data: { nama: 'MT Al Iman', email: 'mtalimain@example.com', phone: '081234567801' } }),
-    prisma.donatur.create({ data: { nama: 'Dekap', email: 'dekap@example.com', phone: '081234567802' } }),
-    prisma.donatur.create({ data: { nama: 'iRoom', email: 'iroom@example.com', phone: '081234567803' } }),
-    prisma.donatur.create({ data: { nama: 'SMB', email: 'smb@example.com', phone: '081234567804' } }),
-    prisma.donatur.create({ data: { nama: 'Jamillah SAHL', email: 'jamillah@example.com', phone: '081234567805' } }),
-    prisma.donatur.create({ data: { nama: 'Al Furqon', email: 'alfurqon@example.com', phone: '081234567806' } }),
-    prisma.donatur.create({ data: { nama: 'GSM Repair Group', email: 'gsm@example.com', phone: '081234567807' } }),
-    prisma.donatur.create({ data: { nama: 'Al Hidayah Sragen', email: 'alhidayah@example.com', phone: '081234567808' } }),
-  ]);
-
-  // Create Donasi for kegiatan1
-  const donasis = [
-    { kegiatanId: kegiatan1.id, donaturId: donaturs[0].id, namaDonatur: 'MT Al Iman', tanggal: new Date('2026-08-05'), nominal: 10000000, metode: 'TRANSFER' as const, bank: 'BCA', status: 'VERIFIED' as const, verifiedAt: new Date('2026-08-06'), verifiedBy: bendahara.id },
-    { kegiatanId: kegiatan1.id, donaturId: donaturs[1].id, namaDonatur: 'Dekap', tanggal: new Date('2026-08-10'), nominal: 5000000, metode: 'TRANSFER' as const, bank: 'Mandiri', status: 'VERIFIED' as const, verifiedAt: new Date('2026-08-11'), verifiedBy: bendahara.id },
-    { kegiatanId: kegiatan1.id, donaturId: donaturs[2].id, namaDonatur: 'iRoom', tanggal: new Date('2026-08-12'), nominal: 5000000, metode: 'TRANSFER' as const, bank: 'BRI', status: 'VERIFIED' as const, verifiedAt: new Date('2026-08-13'), verifiedBy: bendahara.id },
-    { kegiatanId: kegiatan1.id, donaturId: donaturs[3].id, namaDonatur: 'SMB', tanggal: new Date('2026-08-15'), nominal: 5000000, metode: 'TRANSFER' as const, bank: 'BCA', status: 'VERIFIED' as const, verifiedAt: new Date('2026-08-16'), verifiedBy: bendahara.id },
-    { kegiatanId: kegiatan1.id, donaturId: donaturs[4].id, namaDonatur: 'Jamillah SAHL', tanggal: new Date('2026-08-18'), nominal: 5000000, metode: 'QRIS' as const, status: 'VERIFIED' as const, verifiedAt: new Date('2026-08-19'), verifiedBy: bendahara.id },
-    { kegiatanId: kegiatan1.id, donaturId: donaturs[5].id, namaDonatur: 'Al Furqon', tanggal: new Date('2026-08-20'), nominal: 5000000, metode: 'TRANSFER' as const, bank: 'BNI', status: 'VERIFIED' as const, verifiedAt: new Date('2026-08-21'), verifiedBy: bendahara.id },
-    { kegiatanId: kegiatan1.id, donaturId: donaturs[6].id, namaDonatur: 'GSM Repair Group', tanggal: new Date('2026-08-25'), nominal: 7150000, metode: 'TRANSFER' as const, bank: 'BCA', status: 'VERIFIED' as const, verifiedAt: new Date('2026-08-26'), verifiedBy: bendahara.id },
-    { kegiatanId: kegiatan1.id, donaturId: donaturs[7].id, namaDonatur: 'Al Hidayah Sragen', tanggal: new Date('2026-09-01'), nominal: 7500000, metode: 'TRANSFER' as const, bank: 'Mandiri', status: 'VERIFIED' as const, verifiedAt: new Date('2026-09-02'), verifiedBy: bendahara.id },
+  // Create Kegiatan — data contoh realistis: nama deskriptif, target sesuai
+  // lingkup pekerjaan, dan total keuangan dihitung dari transaksi di bawah
+  // agar danaTerkumpul/totalPengeluaran/saldo selalu konsisten.
+  const kegiatanData = [
+    { kode: 'PB-0031', nama: 'Pipanisasi Air Bersih Dukuh Candi Krikil', slug: 'pipanisasi-dukuh-candi-krikil', jenis: 'PIPANISASI' as const, status: 'SELESAI' as const, lokasi: 'Dukuh Candi Krikil, Penggung', desa: 'Penggung', kecamatan: 'Boyolali', kabupaten: 'Boyolali', target: 48500000, terkumpulPct: 100, keluarPct: 96, penerima: 168, masjid: 2, kk: 47, pipa: 1250, mulai: '2026-03-02', selesai: '2026-05-30', sumber: 'Sumur Bor 60 m' },
+    { kode: 'PB-0032', nama: 'Pipanisasi Air Bersih Dukuh Krajan', slug: 'pipanisasi-dukuh-krajan', jenis: 'PIPANISASI' as const, status: 'PELAKSANAAN' as const, lokasi: 'Dukuh Krajan, Penggung', desa: 'Penggung', kecamatan: 'Boyolali', kabupaten: 'Boyolali', target: 62000000, terkumpulPct: 83, keluarPct: 61, penerima: 214, masjid: 1, kk: 58, pipa: 1600, mulai: '2026-10-05', selesai: '2027-01-31', sumber: 'Sumur Bor 72 m' },
+    { kode: 'PB-0033', nama: 'Sumur Bor Masjid Al Iman Sragen', slug: 'sumur-bor-masjid-al-iman-sragen', jenis: 'SUMUR' as const, status: 'PENGGALANGAN_DANA' as const, lokasi: 'Masjid Al Iman, Sragen Kota', desa: 'Sragen Kulon', kecamatan: 'Sragen', kabupaten: 'Sragen', target: 21500000, terkumpulPct: 46, keluarPct: 0, penerima: 320, masjid: 1, kk: 0, pipa: 0, mulai: '2027-01-11', selesai: '2027-02-27', sumber: 'Sumur Bor 48 m' },
+    { kode: 'PB-0034', nama: 'Pipanisasi Air Bersih Dusun Ngemplak', slug: 'pipanisasi-dusun-ngemplak', jenis: 'PIPANISASI' as const, status: 'SELESAI' as const, lokasi: 'Dusun Ngemplak, Karangnongko', desa: 'Ngemplak', kecamatan: 'Karangnongko', kabupaten: 'Klaten', target: 54750000, terkumpulPct: 100, keluarPct: 94, penerima: 196, masjid: 2, kk: 54, pipa: 1450, mulai: '2026-05-04', selesai: '2026-08-29', sumber: 'Mata Air Pegunungan' },
+    { kode: 'PB-0035', nama: 'Sumur Bor Musholla An Nur Dukuh Sawit', slug: 'sumur-bor-musholla-an-nur-sawit', jenis: 'SUMUR' as const, status: 'SELESAI' as const, lokasi: 'Dukuh Sawit, Ngemplak', desa: 'Sawahan', kecamatan: 'Ngemplak', kabupaten: 'Boyolali', target: 18750000, terkumpulPct: 100, keluarPct: 92, penerima: 145, masjid: 1, kk: 0, pipa: 0, mulai: '2026-06-08', selesai: '2026-07-25', sumber: 'Sumur Bor 42 m' },
+    { kode: 'PB-0036', nama: 'Pipanisasi Air Bersih Kampung Tegalrejo', slug: 'pipanisasi-kampung-tegalrejo', jenis: 'PIPANISASI' as const, status: 'PENGGALANGAN_DANA' as const, lokasi: 'Kampung Tegalrejo, Gondangrejo', desa: 'Tubuhan', kecamatan: 'Gondangrejo', kabupaten: 'Karanganyar', target: 73800000, terkumpulPct: 37, keluarPct: 0, penerima: 265, masjid: 3, kk: 72, pipa: 1900, mulai: '2027-02-01', selesai: '2027-05-29', sumber: 'Sumur Bor 80 m' },
+    { kode: 'PB-0037', nama: 'Pipanisasi Air Bersih Dukuh Banyuanyar', slug: 'pipanisasi-dukuh-banyuanyar', jenis: 'PIPANISASI' as const, status: 'PELAKSANAAN' as const, lokasi: 'Dukuh Banyuanyar, Ampel', desa: 'Banyuanyar', kecamatan: 'Ampel', kabupaten: 'Boyolali', target: 41900000, terkumpulPct: 91, keluarPct: 74, penerima: 152, masjid: 1, kk: 41, pipa: 1050, mulai: '2026-11-02', selesai: '2027-01-23', sumber: 'Sumur Bor 55 m' },
+    { kode: 'PB-0038', nama: 'Sumur Bor Masjid Baiturrahman Gemolong', slug: 'sumur-bor-masjid-baiturrahman-gemolong', jenis: 'SUMUR' as const, status: 'PENGGALANGAN_DANA' as const, lokasi: 'Masjid Baiturrahman, Gemolong', desa: 'Gemolong', kecamatan: 'Gemolong', kabupaten: 'Sragen', target: 24300000, terkumpulPct: 22, keluarPct: 0, penerima: 410, masjid: 1, kk: 0, pipa: 0, mulai: '2027-03-01', selesai: '2027-04-17', sumber: 'Sumur Bor 54 m' },
   ];
 
-  for (const d of donasis) {
-    await prisma.donasi.create({ data: d });
-  }
+  const donaturNames = ['MT Al Iman','Hamba Allah','Dekap','iRoom','SMB','Jamillah SAHL','Al Furqon','GSM Repair Group','Al Hidayah Sragen','Keluarga Bapak Haryanto','Majelis Taklim An Nur','Ibu Sri Wahyuni','Komunitas Sedekah Subuh','Bapak Andi Prasetyo','Yayasan Amal Sholeh','Ibu Ratna Dewi'];
+  const donaturs = await Promise.all(donaturNames.map((nama, i) =>
+    prisma.donatur.create({ data: { nama, email: `donatur${i + 1}@example.com`, phone: `0812345678${String(i + 1).padStart(2, '0')}` } })
+  ));
 
-  // Create some donasi for kegiatan2
-  await prisma.donasi.create({ data: { kegiatanId: kegiatan2.id, donaturId: donaturs[0].id, namaDonatur: 'MT Al Iman', tanggal: new Date('2026-09-05'), nominal: 15000000, metode: 'TRANSFER' as const, bank: 'BCA', status: 'VERIFIED' as const, verifiedAt: new Date('2026-09-06'), verifiedBy: bendahara.id } });
-  await prisma.donasi.create({ data: { kegiatanId: kegiatan2.id, donaturId: donaturs[5].id, namaDonatur: 'Al Furqon', tanggal: new Date('2026-09-10'), nominal: 10000000, metode: 'TRANSFER' as const, bank: 'BNI', status: 'VERIFIED' as const, verifiedAt: new Date('2026-09-11'), verifiedBy: bendahara.id } });
+  // Nominal donasi bervariasi seperti donatur nyata (bukan kelipatan seragam).
+  const nominalPool = [50000, 75000, 100000, 150000, 200000, 250000, 300000, 500000, 750000, 1000000, 1500000, 2000000, 2500000, 3000000, 5000000, 7500000];
+  const banks = ['BCA', 'Mandiri', 'BRI', 'BNI', 'BSI'];
+  let trxCounter = 1;
 
-  // Create Pengeluaran for kegiatan1
-  const pengeluarans = [
-    { kegiatanId: kegiatan1.id, tanggal: new Date('2026-08-20'), nomorTransaksi: 'TRX-00001', kategori: 'MATERIAL' as const, deskripsi: 'Pembelian 17 roll pipa PVC 4"', nominal: 7650000, vendor: 'Toko Pipa Jaya', status: 'VERIFIED' as const, verifiedAt: new Date('2026-08-21'), verifiedBy: bendahara.id },
-    { kegiatanId: kegiatan1.id, tanggal: new Date('2026-08-20'), nomorTransaksi: 'TRX-00002', kategori: 'MATERIAL' as const, deskripsi: 'Pembelian coupler reducer 50 pcs', nominal: 750000, vendor: 'Toko Pipa Jaya', status: 'VERIFIED' as const, verifiedAt: new Date('2026-08-21'), verifiedBy: bendahara.id },
-    { kegiatanId: kegiatan1.id, tanggal: new Date('2026-08-21'), nomorTransaksi: 'TRX-00003', kategori: 'MATERIAL' as const, deskripsi: 'Pembelian klep dan fitting', nominal: 750000, vendor: 'Toko Pipa Jaya', status: 'VERIFIED' as const, verifiedAt: new Date('2026-08-22'), verifiedBy: bendahara.id },
-    { kegiatanId: kegiatan1.id, tanggal: new Date('2026-08-22'), nomorTransaksi: 'TRX-00004', kategori: 'MATERIAL' as const, deskripsi: 'Biaya bor sumur', nominal: 12000000, vendor: 'Bor Sumur Abadi', status: 'VERIFIED' as const, verifiedAt: new Date('2026-08-23'), verifiedBy: bendahara.id },
-    { kegiatanId: kegiatan1.id, tanggal: new Date('2026-08-25'), nomorTransaksi: 'TRX-00005', kategori: 'TENAGA' as const, deskripsi: 'Biaya tenaga kerja instalasi pipa', nominal: 8000000, vendor: 'Tim Instalasi', status: 'VERIFIED' as const, verifiedAt: new Date('2026-08-26'), verifiedBy: bendahara.id },
-    { kegiatanId: kegiatan1.id, tanggal: new Date('2026-08-26'), nomorTransaksi: 'TRX-00006', kategori: 'TRANSPORTASI' as const, deskripsi: 'Biaya transportasi material 5 trip', nominal: 2500000, vendor: 'Rental Pick Up', status: 'VERIFIED' as const, verifiedAt: new Date('2026-08-27'), verifiedBy: bendahara.id },
-    { kegiatanId: kegiatan1.id, tanggal: new Date('2026-08-28'), nomorTransaksi: 'TRX-00007', kategori: 'KONSUMSI' as const, deskripsi: 'Konsumsi relawan lapangan', nominal: 500000, vendor: 'Warung Bu Sari', status: 'VERIFIED' as const, verifiedAt: new Date('2026-08-29'), verifiedBy: bendahara.id },
-    { kegiatanId: kegiatan1.id, tanggal: new Date('2026-09-01'), nomorTransaksi: 'TRX-00008', kategori: 'OPERASIONAL' as const, deskripsi: 'Santunan sembako untuk warga', nominal: 3500000, vendor: 'Toko Kelontong', status: 'VERIFIED' as const, verifiedAt: new Date('2026-09-02'), verifiedBy: bendahara.id },
-    { kegiatanId: kegiatan1.id, tanggal: new Date('2026-09-02'), nomorTransaksi: 'TRX-00009', kategori: 'KONSUMSI' as const, deskripsi: 'Masakan kambing acara syukuran', nominal: 2500000, vendor: 'Catering Berkah', status: 'VERIFIED' as const, verifiedAt: new Date('2026-09-03'), verifiedBy: bendahara.id },
-    { kegiatanId: kegiatan1.id, tanggal: new Date('2026-09-03'), nomorTransaksi: 'TRX-00010', kategori: 'KONSUMSI' as const, deskripsi: 'Air mineral untuk relawan', nominal: 200000, vendor: 'Toko Minuman', status: 'VERIFIED' as const, verifiedAt: new Date('2026-09-04'), verifiedBy: bendahara.id },
-    { kegiatanId: kegiatan1.id, tanggal: new Date('2026-09-05'), nomorTransaksi: 'TRX-00011', kategori: 'OPERASIONAL' as const, deskripsi: 'MMT dan spanduk', nominal: 1500000, vendor: 'Percetakan Jaya', status: 'VERIFIED' as const, verifiedAt: new Date('2026-09-06'), verifiedBy: bendahara.id },
-    { kegiatanId: kegiatan1.id, tanggal: new Date('2026-09-06'), nomorTransaksi: 'TRX-00012', kategori: 'LAINNYA' as const, deskripsi: 'Biaya administrasi dan lain-lain', nominal: 8562000, vendor: 'Lain-lain', status: 'VERIFIED' as const, verifiedAt: new Date('2026-09-07'), verifiedBy: bendahara.id },
-  ];
+  for (const [idx, k] of kegiatanData.entries()) {
+    const kegiatan = await prisma.kegiatan.create({
+      data: {
+        kodeKegiatan: k.kode, namaKegiatan: k.nama, slug: k.slug, jenisKegiatan: k.jenis,
+        deskripsi: k.jenis === 'SUMUR'
+          ? `Pembangunan sumur bor untuk kebutuhan air bersih jamaah dan warga sekitar ${k.lokasi}.`
+          : `Pembangunan jaringan pipa air bersih sepanjang ${k.pipa.toLocaleString('id-ID')} meter untuk ${k.kk} KK di ${k.lokasi}.`,
+        latarBelakang: `Warga ${k.lokasi} selama ini mengandalkan sumur dangkal yang mengering di musim kemarau dan kualitas airnya kurang layak.`,
+        tujuan: `Menyediakan akses air bersih yang layak dan berkelanjutan bagi ${k.penerima} penerima manfaat di ${k.lokasi}.`,
+        lokasi: k.lokasi, alamat: `${k.lokasi}, ${k.kabupaten}, Jawa Tengah`,
+        desa: k.desa, kecamatan: k.kecamatan, kabupaten: k.kabupaten, provinsi: 'Jawa Tengah',
+        tanggalMulai: new Date(k.mulai), tanggalSelesai: new Date(k.selesai), status: k.status,
+        targetDana: k.target, danaTerkumpul: 0, totalPengeluaran: 0, saldo: 0,
+        jumlahPenerimaManfaat: k.penerima, jumlahMasjid: k.masjid, jumlahKk: k.kk,
+        panjangPipa: k.pipa, sumberAir: k.sumber, createdBy: superAdmin.id,
+      },
+    });
 
-  for (const p of pengeluarans) {
-    await prisma.pengeluaran.create({ data: p });
-  }
+    await prisma.proposal.create({
+      data: {
+        kegiatanId: kegiatan.id, judul: `Proposal ${k.nama}`,
+        isi: `Proposal kegiatan ${k.nama} dengan target dana Rp${k.target.toLocaleString('id-ID')} untuk ${k.penerima} penerima manfaat.`,
+        status: k.status === 'PENGGALANGAN_DANA' ? 'APPROVED' as const : 'APPROVED' as const,
+        submittedAt: new Date(k.mulai), reviewedAt: new Date(k.mulai), reviewedBy: superAdmin.id,
+      },
+    });
 
-  // Create Agenda for kegiatan1
-  const agendas = [
-    { kegiatanId: kegiatan1.id, judul: 'Survey Lokasi', tanggal: new Date('2026-08-01'), waktuMulai: new Date('2026-08-01T08:00:00'), waktuSelesai: new Date('2026-08-01T12:00:00'), lokasi: 'Dukuh Candi Krikil', deskripsi: 'Survey lokasi dan perencanaan jalur pipa', status: 'COMPLETED' as const, penanggungJawab: 'Operator Lapangan' },
-    { kegiatanId: kegiatan1.id, judul: 'Pembukaan Proyek', tanggal: new Date('2026-08-15'), waktuMulai: new Date('2026-08-15T08:00:00'), waktuSelesai: new Date('2026-08-15T11:00:00'), lokasi: 'Masjid Dukuh Candi Krikil', deskripsi: 'Pembukaan dan doa bersama', status: 'COMPLETED' as const, penanggungJawab: 'Super Admin' },
-    { kegiatanId: kegiatan1.id, judul: 'Penggalian dan Instalasi Pipa', tanggal: new Date('2026-08-22'), waktuMulai: new Date('2026-08-22T07:00:00'), waktuSelesai: new Date('2026-09-05T17:00:00'), lokasi: 'Dukuh Candi Krikil', deskripsi: 'Penggalian tanah dan pemasangan pipa', status: 'COMPLETED' as const, penanggungJawab: 'Operator Lapangan' },
-    { kegiatanId: kegiatan1.id, judul: 'Pengeboran Sumur', tanggal: new Date('2026-08-25'), waktuMulai: new Date('2026-08-25T08:00:00'), waktuSelesai: new Date('2026-08-30T17:00:00'), lokasi: 'Dukuh Candi Krikil', deskripsi: 'Pengeboran sumur untuk sumber air', status: 'COMPLETED' as const, penanggungJawab: 'Operator Lapangan' },
-    { kegiatanId: kegiatan1.id, judul: 'Uji Coba dan Penyaluran', tanggal: new Date('2026-09-10'), waktuMulai: new Date('2026-09-10T08:00:00'), waktuSelesai: new Date('2026-09-10T17:00:00'), lokasi: 'Dukuh Candi Krikil', deskripsi: 'Uji coba aliran air dan penyaluran ke rumah warga', status: 'PLANNED' as const, penanggungJawab: 'Operator Lapangan' },
-    { kegiatanId: kegiatan1.id, judul: 'Syukuran dan Penyerahan', tanggal: new Date('2026-09-15'), waktuMulai: new Date('2026-09-15T09:00:00'), waktuSelesai: new Date('2026-09-15T12:00:00'), lokasi: 'Dukuh Candi Krikil', deskripsi: 'Acara syukuran dan serah terima ke warga', status: 'PLANNED' as const, penanggungJawab: 'Super Admin' },
-  ];
-
-  for (const a of agendas) {
-    await prisma.agenda.create({ data: a });
-  }
-
-  // Create Dokumentasi
-  const docs = [
-    { kegiatanId: kegiatan1.id, judul: 'Survey Lokasi Dukuh Candi Krikil', deskripsi: 'Tim survey memeriksa lokasi dan merencanakan jalur pipa', tanggal: new Date('2026-08-01'), kategori: 'SURVEY' as const, caption: 'Survey lokasi di Dukuh Candi Krikil' },
-    { kegiatanId: kegiatan1.id, judul: 'Pembukaan Proyek', deskripsi: 'Acara pembukaan proyek pipanisasi', tanggal: new Date('2026-08-15'), kategori: 'PELAKSANAAN' as const, caption: 'Pembukaan proyek di Masjid' },
-    { kegiatanId: kegiatan1.id, judul: 'Pengiriman Material Pipa', deskripsi: 'Pengiriman 17 roll pipa PVC ke lokasi', tanggal: new Date('2026-08-20'), kategori: 'MATERIAL' as const, caption: 'Pipa PVC siap dipasang' },
-    { kegiatanId: kegiatan1.id, judul: 'Pemasangan Pipa', deskripsi: 'Proses pemasangan pipa di jalur utama', tanggal: new Date('2026-08-25'), kategori: 'PELAKSANAAN' as const, caption: 'Pemasangan pipa PVC 4"' },
-    { kegiatanId: kegiatan1.id, judul: 'Penyaluran Air', deskripsi: 'Air bersih mulai mengalir ke rumah warga', tanggal: new Date('2026-09-05'), kategori: 'PENYALURAN' as const, caption: 'Air bersih mengalir ke rumah warga' },
-    { kegiatanId: kegiatan1.id, judul: 'Proyek Selesai', deskripsi: 'Pipanisasi selesai dan diserahterimakan', tanggal: new Date('2026-09-10'), kategori: 'SELESAI' as const, caption: 'Proyek pipanisasi selesai' },
-  ];
-
-  for (const d of docs) {
-    await prisma.dokumentasi.create({ data: d });
-  }
-
-  // Create Laporan
-  await prisma.laporan.create({
-    data: {
-      kegiatanId: kegiatan1.id,
-      judul: 'Laporan Pertanggungjawaban Pipanisasi Bahagia #31',
-      isi: 'Laporan pertanggungjawaban penggunaan dana kegiatan pipanisasi Bahagia #31 di Dukuh Candi Krikil, Penggung, Boyolali.',
-      tipeLaporan: 'PERTANGGUNGJAWABAN' as const,
-      status: 'PUBLISHED' as const,
-      publishedAt: new Date('2026-09-15'),
-      createdBy: superAdmin.id,
+    // RAB: item-item yang jumlahnya tepat sama dengan total RAB (= target).
+    const rabItems = k.jenis === 'SUMUR'
+      ? [
+          { namaItem: 'Pengeboran sumur + casing PVC', kategori: 'MATERIAL' as const, volume: 1, satuan: 'paket', pct: 52 },
+          { namaItem: 'Pompa submersible + panel', kategori: 'MATERIAL' as const, volume: 1, satuan: 'unit', pct: 18 },
+          { namaItem: 'Tandon air 2.000 liter + menara', kategori: 'MATERIAL' as const, volume: 1, satuan: 'unit', pct: 14 },
+          { namaItem: 'Instalasi listrik & pipa distribusi', kategori: 'TENAGA' as const, volume: 1, satuan: 'paket', pct: 9 },
+          { namaItem: 'Transportasi & konsumsi relawan', kategori: 'TRANSPORTASI' as const, volume: 1, satuan: 'paket', pct: 4 },
+          { namaItem: 'Cadangan tak terduga', kategori: 'LAINNYA' as const, volume: 1, satuan: 'paket', pct: 3 },
+        ]
+      : [
+          { namaItem: 'Pipa PVC 3" & 4"', kategori: 'MATERIAL' as const, volume: Math.round(k.pipa / 70), satuan: 'roll', pct: 30 },
+          { namaItem: 'Pengeboran sumber air', kategori: 'MATERIAL' as const, volume: 1, satuan: 'paket', pct: 24 },
+          { namaItem: 'Tandon distribusi + pompa', kategori: 'MATERIAL' as const, volume: 1, satuan: 'unit', pct: 15 },
+          { namaItem: 'Fitting, klep & sambungan rumah', kategori: 'MATERIAL' as const, volume: k.kk, satuan: 'titik', pct: 11 },
+          { namaItem: 'Tenaga instalasi & penggalian', kategori: 'TENAGA' as const, volume: 1, satuan: 'paket', pct: 12 },
+          { namaItem: 'Transportasi material', kategori: 'TRANSPORTASI' as const, volume: 6, satuan: 'trip', pct: 4 },
+          { namaItem: 'Konsumsi relawan & cadangan', kategori: 'KONSUMSI' as const, volume: 1, satuan: 'paket', pct: 4 },
+        ];
+    let rabSisa = k.target;
+    const rab = await prisma.rab.create({
+      data: { kegiatanId: kegiatan.id, kodeRab: `RAB-${k.kode.slice(3)}`, judul: `RAB ${k.nama}`, total: k.target, status: 'APPROVED' as const },
+    });
+    for (const [i, item] of rabItems.entries()) {
+      const jumlah = i === rabItems.length - 1 ? rabSisa : Math.round((k.target * item.pct) / 100 / 1000) * 1000;
+      rabSisa -= jumlah;
+      await prisma.rabItem.create({
+        data: { rabId: rab.id, namaItem: item.namaItem, kategori: item.kategori, volume: item.volume, satuan: item.satuan, hargaSatuan: Math.round(jumlah / item.volume), jumlah },
+      });
     }
-  });
+
+    // Donasi: dipecah menjadi banyak transaksi kecil-besar hingga mencapai
+    // persentase terkumpul; transaksi terakhir menyesuaikan sisa persis.
+    const targetTerkumpul = Math.round((k.target * k.terkumpulPct) / 100 / 1000) * 1000;
+    let terkumpul = 0; let dIdx = idx * 3;
+    const mulaiMs = new Date(k.mulai).getTime();
+    while (terkumpul < targetTerkumpul) {
+      const sisa = targetTerkumpul - terkumpul;
+      let nominal = nominalPool[(dIdx * 7 + idx) % nominalPool.length];
+      if (nominal >= sisa) nominal = sisa;
+      const donatur = donaturs[dIdx % donaturs.length];
+      const tanggal = new Date(mulaiMs - 45 * 86400000 + dIdx * 5 * 86400000);
+      await prisma.donasi.create({
+        data: {
+          kegiatanId: kegiatan.id, donaturId: donatur.id, namaDonatur: donatur.nama,
+          tanggal, nominal, metode: dIdx % 5 === 4 ? 'QRIS' as const : 'TRANSFER' as const,
+          bank: dIdx % 5 === 4 ? null : banks[dIdx % banks.length],
+          status: 'VERIFIED' as const, verifiedAt: tanggal, verifiedBy: bendahara.id,
+        },
+      });
+      terkumpul += nominal; dIdx++;
+    }
+
+    // Pengeluaran mengikuti item RAB secara bertahap hingga persentase keluar.
+    const targetKeluar = Math.round((terkumpul * k.keluarPct) / 100 / 1000) * 1000;
+    let keluar = 0;
+    for (const [i, item] of rabItems.entries()) {
+      if (keluar >= targetKeluar) break;
+      const porsi = Math.round((k.target * item.pct) / 100 / 1000) * 1000;
+      const nominal = Math.min(porsi, targetKeluar - keluar);
+      if (nominal <= 0) continue;
+      const tanggal = new Date(mulaiMs + (i * 12 + 7) * 86400000);
+      await prisma.pengeluaran.create({
+        data: {
+          kegiatanId: kegiatan.id, tanggal,
+          nomorTransaksi: `TRX-${String(trxCounter++).padStart(5, '0')}`,
+          kategori: item.kategori === 'KONSUMSI' ? 'KONSUMSI' as const : item.kategori,
+          deskripsi: item.namaItem, nominal,
+          vendor: item.kategori === 'TENAGA' ? 'Tim instalasi lapangan' : 'Toko material setempat',
+          status: 'VERIFIED' as const, verifiedAt: tanggal, verifiedBy: bendahara.id,
+        },
+      });
+      keluar += nominal;
+    }
+
+    await prisma.kegiatan.update({
+      where: { id: kegiatan.id },
+      data: { danaTerkumpul: terkumpul, totalPengeluaran: keluar, saldo: terkumpul - keluar },
+    });
+
+    // Agenda + dokumentasi untuk kegiatan yang sudah berjalan/selesai.
+    if (k.status !== 'PENGGALANGAN_DANA') {
+      const tahapan = [
+        ['Survey lokasi', 'SURVEY' as const, 0], ['Pembukaan & doa bersama', 'PELAKSANAAN' as const, 14],
+        ['Pengiriman material', 'MATERIAL' as const, 21], ['Pengerjaan utama', 'PELAKSANAAN' as const, 35],
+        ['Penyaluran air ke warga', 'PENYALURAN' as const, 63],
+        ...(k.status === 'SELESAI' ? [['Serah terima & syukuran', 'SELESAI' as const, 84] as const] : []),
+      ] as const;
+      for (const [judul, kategori, hari] of tahapan) {
+        const tanggal = new Date(mulaiMs + hari * 86400000);
+        await prisma.agenda.create({
+          data: { kegiatanId: kegiatan.id, judul, tanggal, waktuMulai: tanggal, lokasi: k.lokasi, status: 'COMPLETED' as const, penanggungJawab: 'Operator Lapangan' },
+        });
+        await prisma.dokumentasi.create({
+          data: { kegiatanId: kegiatan.id, judul: `${judul} — ${k.lokasi}`, deskripsi: `Dokumentasi tahap ${judul.toLowerCase()} pada kegiatan ${k.nama}.`, tanggal, kategori, caption: judul },
+        });
+      }
+    }
+
+    if (k.status === 'SELESAI') {
+      await prisma.laporan.create({
+        data: {
+          kegiatanId: kegiatan.id, judul: `Laporan Pertanggungjawaban ${k.nama}`,
+          isi: `Dana terkumpul Rp${terkumpul.toLocaleString('id-ID')}, terserap Rp${keluar.toLocaleString('id-ID')} untuk ${k.penerima} penerima manfaat di ${k.lokasi}. Sisa saldo Rp${(terkumpul - keluar).toLocaleString('id-ID')} dialokasikan untuk perawatan.`,
+          tipeLaporan: 'PERTANGGUNGJAWABAN' as const, status: 'PUBLISHED' as const,
+          publishedAt: new Date(k.selesai), createdBy: superAdmin.id,
+        },
+      });
+    }
+  }
 
   console.log('Seed data created successfully!');
 }

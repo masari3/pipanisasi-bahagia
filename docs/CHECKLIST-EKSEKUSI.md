@@ -36,7 +36,7 @@ Status menu mengikuti Prompt_NextJS_Pipanisasi.md (24 menu) dan docs/blueprints/
 - [ ] Menu 17 User management
 - [ ] Menu 18 Role dan permission
 - [ ] Menu 19 Pengaturan sistem
-- [ ] Menu 20 Public website
+- [ ] Menu 20 Public website (menu lengkap: Beranda, Tentang, Kegiatan, Laporan/transparansi, Galeri, Kontak, Donasi/berdonasi; sisa: SEO, kontak resmi final)
 - [ ] Menu 21 Form donasi publik
 - [ ] Menu 22 Notifikasi dan audit log
 - [ ] Menu 23 Export PDF, Excel, print

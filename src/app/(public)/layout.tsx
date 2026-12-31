@@ -16,9 +16,15 @@ import { Button } from "@/components/ui/button";
 const navLinks = [
   { href: "/", label: "Beranda" },
   { href: "/tentang", label: "Tentang Kami" },
-  { href: "/proyek", label: "Proyek" },
+  { href: "/proyek", label: "Kegiatan" },
+  { href: "/transparansi", label: "Laporan" },
   { href: "/galeri", label: "Galeri" },
+  { href: "/kontak", label: "Kontak" },
 ];
+
+function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export default function PublicLayout({
   children,
@@ -48,7 +54,7 @@ export default function PublicLayout({
                   key={link.href}
                   href={link.href}
                   className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                    pathname === link.href
+                    isActive(pathname, link.href)
                       ? "bg-primary text-primary-foreground"
                       : "text-foreground hover:bg-muted"
                   }`}
@@ -59,8 +65,8 @@ export default function PublicLayout({
             </nav>
 
             <div className="flex items-center gap-2">
-              <Link href="/proyek" className="hidden sm:block">
-                <Button size="sm" className="gradient-accent text-white">
+              <Link href="/berdonasi" className="hidden sm:block">
+                <Button size="sm" className="gradient-accent text-white transition hover:brightness-110 hover:-translate-y-px">
                   Donasi Sekarang
                 </Button>
               </Link>
@@ -87,7 +93,7 @@ export default function PublicLayout({
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
                   className={`block px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                    pathname === link.href
+                    isActive(pathname, link.href)
                       ? "bg-primary text-primary-foreground"
                       : "text-foreground hover:bg-muted"
                   }`}
@@ -96,11 +102,11 @@ export default function PublicLayout({
                 </Link>
               ))}
               <Link
-                href="/proyek"
+                href="/berdonasi"
                 onClick={() => setMobileMenuOpen(false)}
                 className="block"
               >
-                <Button className="w-full gradient-accent text-white mt-2">
+                <Button className="mt-2 w-full gradient-accent text-white transition hover:brightness-110">
                   Donasi Sekarang
                 </Button>
               </Link>

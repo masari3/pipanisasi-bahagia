@@ -153,8 +153,8 @@ export default function PublicKegiatanPage() {
                 ? Math.round((kegiatan.danaTerkumpul / kegiatan.targetDana) * 100)
                 : 0;
               return (
-                <Link key={kegiatan.id} href={`/kegiatan/${kegiatan.slug}`}>
-                  <Card className="h-full hover:shadow-lg transition-shadow cursor-pointer group">
+                <Link key={kegiatan.id} href={`/proyek/${kegiatan.slug}`}>
+                  <Card className="h-full transition hover:-translate-y-1 hover:shadow-xl cursor-pointer group">
                     <div className="h-44 bg-gradient-to-br from-[#0d4b4f] to-[#1a7a80] rounded-t-xl flex items-center justify-center relative">
                       <Droplets className="h-14 w-14 text-white/20 group-hover:text-white/40 transition-colors" />
                       <div className="absolute top-3 left-3">

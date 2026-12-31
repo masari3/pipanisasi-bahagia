@@ -85,12 +85,13 @@ export default function PublicHomePage() {
     fetchData();
   }, []);
 
-  const aktifKegiatan = kegiatanList.filter((k) => k.status === "AKTIF");
+  const aktifKegiatan = kegiatanList.filter((k) => k.status === "PENGGALANGAN_DANA" || k.status === "PELAKSANAAN");
   const latestKegiatan = kegiatanList.slice(0, 3);
 
   function statusBadge(status: string) {
     const map: Record<string, "success" | "default" | "warning" | "destructive"> = {
-      AKTIF: "success",
+      PENGGALANGAN_DANA: "success",
+      PELAKSANAAN: "success",
       SELESAI: "default",
       DRAFT: "warning",
     };
@@ -119,7 +120,7 @@ export default function PublicHomePage() {
               bagi masyarakat yang membutuhkan.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
-              <Link href="/proyek">
+              <Link href="/berdonasi">
                 <Button size="lg" className="gradient-accent text-white shadow-accent-lg transition hover:brightness-110 hover:-translate-y-px focus-visible:ring-accent-orange w-full sm:w-auto">
                   <Heart className="h-5 w-5" />
                   Donasi Sekarang
