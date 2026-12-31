@@ -22,7 +22,7 @@ Status menu mengikuti Prompt_NextJS_Pipanisasi.md (24 menu) dan docs/blueprints/
 - [x] Tambah script test gabungan dan CI (`npm run test:all`, .github/workflows/ci.yml; 73 test lolos, tsc bersih)
 
 ## Menu berikutnya (urutan Prompt_NextJS_Pipanisasi.md)
-- [ ] Menu 6 RAB dan item RAB
+- [x] Menu 6 RAB dan item RAB (blueprint docs/blueprints/rab.md; approve RAB = target dana)
 - [ ] Menu 7 Master donatur
 - [ ] Menu 8 Dana masuk / donasi admin
 - [ ] Menu 9 Pengeluaran

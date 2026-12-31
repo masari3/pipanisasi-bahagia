@@ -1,122 +1,63 @@
+import { Prisma } from '@prisma/client'
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import type { KategoriRabItem, Prisma, StatusRab } from '@prisma/client'
 import { auth } from '@/lib/auth'
+import { rabCreateInputSchema, rabListQuerySchema } from '@/lib/validations'
+import { hitungItems, RAB_BOLEH_BACA, RAB_BOLEH_MENYUSUN } from '@/lib/rab'
 
-interface RabItemInput { namaItem: string; kategori: KategoriRabItem; volume: number | string; satuan: string; hargaSatuan: number | string; jumlah: number | string; keterangan?: string }
-import { ITEMS_PER_PAGE } from '@/lib/constants'
+const err = (message: string, error: string, status: number) =>
+  NextResponse.json({ success: false, data: null, message, error }, { status })
 
 export async function GET(request: NextRequest) {
   try {
     const session = await auth()
-    if (!session?.user) {
-      return NextResponse.json(
-        { success: false, data: null, message: 'Unauthorized', error: 'Authentication required' },
-        { status: 401 }
-      )
+    if (!session?.user) return err('Silakan masuk', 'Authentication required', 401)
+    if (!RAB_BOLEH_BACA.has(session.user.role ?? '')) return err('Anda tidak berhak melihat RAB', 'Insufficient permissions', 403)
+    const parsed = rabListQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
+    if (!parsed.success) return err('Filter tidak valid', 'Validation error', 400)
+    const { page, limit, kegiatanId, status, search } = parsed.data
+    const where: Prisma.RabWhereInput = {
+      ...(kegiatanId && { kegiatanId }),
+      ...(status && { status }),
+      ...(search && { OR: [{ judul: { contains: search, mode: 'insensitive' } }, { kodeRab: { contains: search, mode: 'insensitive' } }, { kegiatan: { namaKegiatan: { contains: search, mode: 'insensitive' } } }] }),
     }
-
-    const { searchParams } = new URL(request.url)
-    const page = parseInt(searchParams.get('page') || '1')
-    const limit = parseInt(searchParams.get('limit') || String(ITEMS_PER_PAGE))
-    const kegiatanId = searchParams.get('kegiatanId') || ''
-    const status = searchParams.get('status') || ''
-    const skip = (page - 1) * limit
-
-    const where: Prisma.RabWhereInput = {}
-    if (kegiatanId) where.kegiatanId = kegiatanId
-    if (status) where.status = status as StatusRab
-
     const [data, total] = await Promise.all([
       prisma.rab.findMany({
         where,
-        include: {
-          rabItems: true,
-          kegiatan: { select: { id: true, namaKegiatan: true, kodeKegiatan: true } },
-        },
-        skip,
-        take: limit,
-        orderBy: { createdAt: 'desc' },
+        include: { rabItems: { orderBy: { createdAt: 'asc' } }, kegiatan: { select: { id: true, namaKegiatan: true, kodeKegiatan: true, targetDana: true } } },
+        skip: (page - 1) * limit, take: limit, orderBy: { createdAt: 'desc' },
       }),
       prisma.rab.count({ where }),
     ])
-
-    return NextResponse.json({
-      success: true,
-      data,
-      message: 'RAB fetched successfully',
-      error: null,
-      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
-    })
+    return NextResponse.json({ success: true, data, message: 'Daftar RAB berhasil dimuat', error: null, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, data: null, message: 'Internal server error', error: String(error) },
-      { status: 500 }
-    )
+    console.error('[rab:list] gagal:', error)
+    return err('Terjadi kesalahan pada server', 'Internal server error', 500)
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
     const session = await auth()
-    if (!session?.user) {
-      return NextResponse.json(
-        { success: false, data: null, message: 'Unauthorized', error: 'Authentication required' },
-        { status: 401 }
-      )
-    }
-
-    const body = await request.json()
-    const { kegiatanId, judul, items } = body
-
-    if (!kegiatanId || !judul || !items || !Array.isArray(items) || items.length === 0) {
-      return NextResponse.json(
-        { success: false, data: null, message: 'kegiatanId, judul, and items are required', error: 'Validation error' },
-        { status: 400 }
-      )
-    }
-
-    const kegiatan = await prisma.kegiatan.findUnique({ where: { id: kegiatanId } })
-    if (!kegiatan) {
-      return NextResponse.json(
-        { success: false, data: null, message: 'Kegiatan not found', error: 'Not found' },
-        { status: 404 }
-      )
-    }
-
-    const total = items.reduce((sum: number, item: RabItemInput) => sum + (parseFloat(String(item.jumlah)) || 0), 0)
-    const kodeRab = `RAB-${Date.now().toString().slice(-6)}`
-
-    const rab = await prisma.rab.create({
-      data: {
-        kegiatanId,
-        kodeRab,
-        judul,
-        total,
-        status: 'DRAFT',
-        rabItems: {
-          create: items.map((item: RabItemInput) => ({
-            namaItem: item.namaItem,
-            kategori: item.kategori,
-            volume: parseFloat(String(item.volume)),
-            satuan: item.satuan,
-            hargaSatuan: parseFloat(String(item.hargaSatuan)),
-            jumlah: parseFloat(String(item.jumlah)),
-            keterangan: item.keterangan || null,
-          })),
-        },
-      },
-      include: { rabItems: true },
+    if (!session?.user) return err('Silakan masuk', 'Authentication required', 401)
+    if (!RAB_BOLEH_MENYUSUN.has(session.user.role ?? '')) return err('Anda tidak berhak menyusun RAB', 'Insufficient permissions', 403)
+    const parsed = rabCreateInputSchema.safeParse(await request.json().catch(() => null))
+    if (!parsed.success) return err(parsed.error.issues[0]?.message ?? 'Data RAB tidak valid', 'Validation error', 400)
+    const { kegiatanId, judul, items } = parsed.data
+    const kegiatan = await prisma.kegiatan.findUnique({ where: { id: kegiatanId }, select: { id: true, kodeKegiatan: true } })
+    if (!kegiatan) return err('Kegiatan tidak ditemukan', 'Not found', 404)
+    const { computed, total } = hitungItems(items)
+    const rab = await prisma.$transaction(async (tx) => {
+      const urutan = (await tx.rab.count({ where: { kegiatanId } })) + 1
+      const kodeRab = `RAB-${kegiatan.kodeKegiatan.replace(/[^A-Za-z0-9]/g, '')}-${String(urutan).padStart(2, '0')}`
+      return tx.rab.create({
+        data: { kegiatanId, kodeRab, judul, total, status: 'DRAFT', rabItems: { create: computed } },
+        include: { rabItems: true, kegiatan: { select: { id: true, namaKegiatan: true, kodeKegiatan: true, targetDana: true } } },
+      })
     })
-
-    return NextResponse.json(
-      { success: true, data: rab, message: 'RAB created successfully', error: null },
-      { status: 201 }
-    )
+    return NextResponse.json({ success: true, data: rab, message: 'RAB berhasil dibuat', error: null }, { status: 201 })
   } catch (error) {
-    return NextResponse.json(
-      { success: false, data: null, message: 'Internal server error', error: String(error) },
-      { status: 500 }
-    )
+    console.error('[rab:create] gagal:', error)
+    return err('Terjadi kesalahan pada server', 'Internal server error', 500)
   }
 }

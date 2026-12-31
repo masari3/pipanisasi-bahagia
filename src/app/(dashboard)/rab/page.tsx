@@ -24,7 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Select } from "@/components/ui/select";
-import { formatRupiah, formatDate } from "@/lib/utils";
+import { formatRupiah } from "@/lib/utils";
 import { ITEMS_PER_PAGE } from "@/lib/constants";
 
 interface RabItem {
@@ -63,7 +63,6 @@ export default function RabPage() {
   const [loading, setLoading] = useState(true);
 
   const fetchRabs = useCallback(async (page: number = 1) => {
-    setLoading(true);
     try {
       const params = new URLSearchParams();
       params.set("page", String(page));
@@ -85,7 +84,8 @@ export default function RabPage() {
   }, [statusFilter]);
 
   useEffect(() => {
-    fetchRabs(1);
+    const timer = window.setTimeout(() => { void fetchRabs(1); }, 0);
+    return () => window.clearTimeout(timer);
   }, [fetchRabs]);
 
   const handleDelete = async (id: string) => {

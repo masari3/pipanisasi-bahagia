@@ -2,6 +2,7 @@
 
 import { useState, useEffect, use } from "react";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -47,8 +48,9 @@ interface RabDetail {
   judul: string;
   total: number;
   status: string;
+  catatanRevisi: string | null;
   createdAt: string;
-  kegiatan: { id: string; namaKegiatan: string; kodeKegiatan: string };
+  kegiatan: { id: string; namaKegiatan: string; kodeKegiatan: string; targetDana: number | null };
   rabItems: RabItemData[];
 }
 
@@ -80,6 +82,10 @@ export default function RabDetailPage({
 }) {
   const { id } = use(params);
   const router = useRouter();
+  const { data: session } = useSession();
+  const role = (session?.user as { role?: string } | undefined)?.role ?? "";
+  const bolehReview = role === "SUPER_ADMIN" || role === "ADMIN";
+  const bolehMenyusun = bolehReview || role === "OPERATOR";
   const [rab, setRab] = useState<RabDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
@@ -196,6 +202,25 @@ export default function RabDetailPage({
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleStatus = async (status: "APPROVED" | "REVISION") => {
+    if (!rab) return;
+    let catatanRevisi: string | undefined;
+    if (status === "REVISION") {
+      const alasan = prompt("Alasan revisi (wajib):");
+      if (!alasan?.trim()) return;
+      catatanRevisi = alasan.trim();
+    } else if (!confirm("Setujui RAB ini? Total RAB akan menjadi target dana kegiatan dan RAB terkunci.")) return;
+    const res = await fetch(`/api/rab/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status, catatanRevisi }) });
+    const json = await res.json();
+    if (json.success) { setRab(json.data); toast.success(json.message); } else toast.error(json.message || "Gagal mengubah status");
+  };
+
+  const handleBuatRevisi = async () => {
+    const res = await fetch(`/api/rab/${id}/revisi`, { method: "POST" });
+    const json = await res.json();
+    if (json.success) { toast.success(json.message); router.push(`/rab/${json.data.id}`); } else toast.error(json.message || "Gagal membuat revisi");
   };
 
   const handleDeleteItem = async (itemId: string) => {
@@ -416,11 +441,21 @@ export default function RabDetailPage({
           <p className="text-muted-foreground">{rab.judul}</p>
         </div>
         {!editing && (
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={startEdit}>
-              <Pencil className="h-4 w-4" />
-              Edit
-            </Button>
+          <div className="flex flex-wrap gap-2">
+            {bolehMenyusun && rab.status !== "APPROVED" && (
+              <Button variant="outline" onClick={startEdit}>
+                <Pencil className="h-4 w-4" /> Edit
+              </Button>
+            )}
+            {bolehReview && rab.status === "DRAFT" && (
+              <>
+                <Button variant="outline" onClick={() => handleStatus("REVISION")}>Minta Revisi</Button>
+                <Button onClick={() => handleStatus("APPROVED")}>Setujui RAB</Button>
+              </>
+            )}
+            {bolehMenyusun && rab.status !== "DRAFT" && (
+              <Button variant="outline" onClick={handleBuatRevisi}>Buat Revisi</Button>
+            )}
           </div>
         )}
         {editing && (
@@ -465,6 +500,16 @@ export default function RabDetailPage({
                 <span className="text-muted-foreground">Total Anggaran</span>
                 <span className="font-bold text-lg">{formatRupiah(Number(rab.total))}</span>
               </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Target Dana Kegiatan</span>
+                <span className="font-medium">{rab.kegiatan.targetDana ? formatRupiah(Number(rab.kegiatan.targetDana)) : "-"}</span>
+              </div>
+              {rab.catatanRevisi && (
+                <div className="rounded-lg bg-destructive/10 p-3 text-sm">
+                  <p className="font-medium">Catatan revisi</p>
+                  <p className="text-muted-foreground">{rab.catatanRevisi}</p>
+                </div>
+              )}
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Kegiatan</span>
                 <span className="font-medium">{rab.kegiatan.namaKegiatan}</span>

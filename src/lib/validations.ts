@@ -335,3 +335,37 @@ export const kegiatanListQuerySchema = z.object({
   sortBy: z.enum(KEGIATAN_SORT_FIELDS).catch('createdAt'),
   sortOrder: z.enum(['asc', 'desc']).catch('desc'),
 })
+
+
+const rabStatuses = ['DRAFT', 'APPROVED', 'REVISION'] as const
+const rabKategori = ['MATERIAL', 'TRANSPORTASI', 'KONSUMSI', 'TENAGA', 'PERALATAN', 'LAINNYA'] as const
+
+export const rabItemInputSchema = z.object({
+  namaItem: z.string().trim().min(1, 'Nama item harus diisi').max(200),
+  kategori: z.enum(rabKategori, { error: 'Kategori item tidak valid' }),
+  volume: z.coerce.number().positive('Volume harus lebih dari 0').max(1000000),
+  satuan: z.string().trim().min(1, 'Satuan harus diisi').max(30),
+  hargaSatuan: z.coerce.number().min(0, 'Harga satuan tidak boleh negatif').max(100000000000),
+  keterangan: z.string().trim().max(500).nullable().optional(),
+})
+
+export const rabCreateInputSchema = z.object({
+  kegiatanId: z.string().uuid('Kegiatan tidak valid'),
+  judul: z.string().trim().min(3, 'Judul minimal 3 karakter').max(200),
+  items: z.array(rabItemInputSchema).min(1, 'Minimal 1 item RAB').max(200),
+})
+
+export const rabPatchInputSchema = z.object({
+  judul: z.string().trim().min(3, 'Judul minimal 3 karakter').max(200).optional(),
+  items: z.array(rabItemInputSchema).min(1, 'Minimal 1 item RAB').max(200).optional(),
+  status: z.enum(rabStatuses).optional(),
+  catatanRevisi: z.string().trim().max(5000).optional(),
+}).refine((d) => Object.keys(d).length > 0, 'Tidak ada perubahan yang dikirim')
+
+export const rabListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(100000).catch(1),
+  limit: z.coerce.number().int().min(1).max(100).catch(10),
+  kegiatanId: z.string().uuid().optional().catch(undefined),
+  status: z.enum(rabStatuses).optional().catch(undefined),
+  search: z.string().trim().max(200).catch(''),
+})

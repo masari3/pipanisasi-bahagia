@@ -1,6 +1,6 @@
 # Blueprint Menu 6 — RAB dan Item RAB
 
-Status: DRAFT untuk persetujuan Abdullah (2027-01-01). Belum ada kode yang diubah.
+Status: DISETUJUI Abdullah 2027-01-01 dengan keputusan total RAB APPROVED otomatis menjadi target dana kegiatan. Terimplementasi + 8 test E2E hijau.
 
 ## 1. Audit keadaan awal
 
@@ -45,11 +45,8 @@ Status: DRAFT untuk persetujuan Abdullah (2027-01-01). Belum ada kode yang diuba
    diabaikan. Volume > 0, hargaSatuan ≥ 0, minimal 1 item.
 4. **kodeRab:** `RAB-<kodeKegiatan>-<urutan>` mis. `RAB-PB0031-01`,
    dihitung server dalam transaksi; unik.
-5. **Keterkaitan target dana:** total RAB APPROVED terbaru menjadi acuan
-   target dana kegiatan? Usulan: TIDAK otomatis mengubah `targetDana`
-   (target adalah keputusan penggalangan), tetapi UI menampilkan selisih
-   total RAB vs target dana agar admin sadar bila tidak selaras.
-   ← keputusan Abdullah dibutuhkan.
+5. **Keterkaitan target dana (keputusan Abdullah):** saat RAB di-APPROVE,
+   totalnya otomatis menjadi `targetDana` kegiatan dalam transaksi yang sama.
 6. **Ekspor:** detail RAB bisa dicetak/ekspor PDF dan Excel memakai library
    yang sudah ada (jspdf, xlsx), format tabel per kategori + total.
 7. **UI:** daftar dengan filter kegiatan/status + pencarian judul/kode;
