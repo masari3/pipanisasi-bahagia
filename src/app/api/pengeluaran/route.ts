@@ -1,10 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
+import type { Prisma, StatusPengeluaran, KategoriPengeluaran } from '@prisma/client'
 import { auth } from '@/lib/auth'
 import { ITEMS_PER_PAGE } from '@/lib/constants'
 
 export async function GET(request: NextRequest) {
   try {
+    const session = await auth()
+    if (!session?.user) {
+      return NextResponse.json(
+        { success: false, data: null, message: 'Unauthorized', error: 'Authentication required' },
+        { status: 401 }
+      )
+    }
+
     const { searchParams } = new URL(request.url)
     const page = parseInt(searchParams.get('page') || '1')
     const limit = parseInt(searchParams.get('limit') || String(ITEMS_PER_PAGE))
@@ -15,10 +24,10 @@ export async function GET(request: NextRequest) {
     const tanggalAkhir = searchParams.get('tanggalAkhir') || ''
     const skip = (page - 1) * limit
 
-    const where: any = {}
+    const where: Prisma.PengeluaranWhereInput = {}
     if (kegiatanId) where.kegiatanId = kegiatanId
-    if (status) where.status = status
-    if (kategori) where.kategori = kategori
+    if (status) where.status = status as StatusPengeluaran
+    if (kategori) where.kategori = kategori as KategoriPengeluaran
     if (tanggalMulai || tanggalAkhir) {
       where.tanggal = {}
       if (tanggalMulai) where.tanggal.gte = new Date(tanggalMulai)
@@ -63,7 +72,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const role = (session.user as any).role
+    const role = session.user.role
     if (role !== 'SUPER_ADMIN' && role !== 'ADMIN' && role !== 'BENDAHARA' && role !== 'OPERATOR') {
       return NextResponse.json(
         { success: false, data: null, message: 'Forbidden', error: 'Insufficient permissions' },

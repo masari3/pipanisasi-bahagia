@@ -1,10 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
+import type { KategoriRabItem, Prisma, StatusRab } from '@prisma/client'
 import { auth } from '@/lib/auth'
+
+interface RabItemInput { namaItem: string; kategori: KategoriRabItem; volume: number | string; satuan: string; hargaSatuan: number | string; jumlah: number | string; keterangan?: string }
 import { ITEMS_PER_PAGE } from '@/lib/constants'
 
 export async function GET(request: NextRequest) {
   try {
+    const session = await auth()
+    if (!session?.user) {
+      return NextResponse.json(
+        { success: false, data: null, message: 'Unauthorized', error: 'Authentication required' },
+        { status: 401 }
+      )
+    }
+
     const { searchParams } = new URL(request.url)
     const page = parseInt(searchParams.get('page') || '1')
     const limit = parseInt(searchParams.get('limit') || String(ITEMS_PER_PAGE))
@@ -12,9 +23,9 @@ export async function GET(request: NextRequest) {
     const status = searchParams.get('status') || ''
     const skip = (page - 1) * limit
 
-    const where: any = {}
+    const where: Prisma.RabWhereInput = {}
     if (kegiatanId) where.kegiatanId = kegiatanId
-    if (status) where.status = status
+    if (status) where.status = status as StatusRab
 
     const [data, total] = await Promise.all([
       prisma.rab.findMany({
@@ -73,7 +84,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const total = items.reduce((sum: number, item: any) => sum + (parseFloat(item.jumlah) || 0), 0)
+    const total = items.reduce((sum: number, item: RabItemInput) => sum + (parseFloat(String(item.jumlah)) || 0), 0)
     const kodeRab = `RAB-${Date.now().toString().slice(-6)}`
 
     const rab = await prisma.rab.create({
@@ -84,13 +95,13 @@ export async function POST(request: NextRequest) {
         total,
         status: 'DRAFT',
         rabItems: {
-          create: items.map((item: any) => ({
+          create: items.map((item: RabItemInput) => ({
             namaItem: item.namaItem,
             kategori: item.kategori,
-            volume: parseFloat(item.volume),
+            volume: parseFloat(String(item.volume)),
             satuan: item.satuan,
-            hargaSatuan: parseFloat(item.hargaSatuan),
-            jumlah: parseFloat(item.jumlah),
+            hargaSatuan: parseFloat(String(item.hargaSatuan)),
+            jumlah: parseFloat(String(item.jumlah)),
             keterangan: item.keterangan || null,
           })),
         },

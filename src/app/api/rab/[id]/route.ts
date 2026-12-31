@@ -1,12 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
+import type { KategoriRabItem, Prisma } from '@prisma/client'
 import { auth } from '@/lib/auth'
+
+interface RabItemInput { namaItem: string; kategori: KategoriRabItem; volume: number | string; satuan: string; hargaSatuan: number | string; jumlah: number | string; keterangan?: string }
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await auth()
+    if (!session?.user) {
+      return NextResponse.json(
+        { success: false, data: null, message: 'Unauthorized', error: 'Authentication required' },
+        { status: 401 }
+      )
+    }
+
     const { id } = await params
     const rab = await prisma.rab.findUnique({
       where: { id },
@@ -63,7 +74,7 @@ export async function PUT(
     const { judul, status, items } = body
 
     let total: number = Number(existing.total)
-    const data: any = {}
+    const data: Prisma.RabUncheckedUpdateInput = {}
 
     if (judul !== undefined) data.judul = judul
     if (status !== undefined) data.status = status
@@ -72,16 +83,16 @@ export async function PUT(
       await prisma.rabItem.deleteMany({ where: { rabId: id } })
 
       const createdItems = await Promise.all(
-        items.map((item: any) =>
+        items.map((item: RabItemInput) =>
           prisma.rabItem.create({
             data: {
               rabId: id,
               namaItem: item.namaItem,
               kategori: item.kategori,
-              volume: String(parseFloat(item.volume)),
+              volume: String(parseFloat(String(item.volume))),
               satuan: item.satuan,
-              hargaSatuan: String(parseFloat(item.hargaSatuan)),
-              jumlah: String(parseFloat(item.jumlah)),
+              hargaSatuan: String(parseFloat(String(item.hargaSatuan))),
+              jumlah: String(parseFloat(String(item.jumlah))),
               keterangan: item.keterangan || null,
             },
           })

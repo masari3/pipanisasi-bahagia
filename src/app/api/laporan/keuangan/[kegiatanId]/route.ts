@@ -1,11 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
+import { auth } from '@/lib/auth'
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ kegiatanId: string }> }
 ) {
   try {
+    const session = await auth()
+    if (!session?.user) {
+      return NextResponse.json(
+        { success: false, data: null, message: 'Unauthorized', error: 'Authentication required' },
+        { status: 401 }
+      )
+    }
+
     const { kegiatanId } = await params
 
     const kegiatan = await prisma.kegiatan.findUnique({ where: { id: kegiatanId } })

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
+import type { Prisma } from '@prisma/client'
 import { auth } from '@/lib/auth'
 
 export async function GET(
@@ -64,7 +65,7 @@ export async function PUT(
       )
     }
 
-    const role = (session.user as any).role
+    const role = session.user.role
     if (role !== 'SUPER_ADMIN') {
       return NextResponse.json(
         { success: false, data: null, message: 'Forbidden', error: 'Insufficient permissions' },
@@ -84,7 +85,7 @@ export async function PUT(
     const body = await request.json()
     const { name, email, password, phone, isActive, roleName } = body
 
-    const data: any = {}
+    const data: Prisma.UserUncheckedUpdateInput = {}
     if (name !== undefined) data.name = name
     if (email !== undefined) data.email = email
     if (phone !== undefined) data.phone = phone
@@ -145,7 +146,7 @@ export async function DELETE(
       )
     }
 
-    const role = (session.user as any).role
+    const role = session.user.role
     if (role !== 'SUPER_ADMIN') {
       return NextResponse.json(
         { success: false, data: null, message: 'Forbidden', error: 'Insufficient permissions' },

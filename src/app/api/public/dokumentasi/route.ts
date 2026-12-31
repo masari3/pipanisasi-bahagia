@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
+import type { Prisma, KategoriDokumentasi } from '@prisma/client'
 import { ITEMS_PER_PAGE } from '@/lib/constants'
 
 export async function GET(request: NextRequest) {
@@ -11,8 +12,8 @@ export async function GET(request: NextRequest) {
     const kegiatanId = searchParams.get('kegiatanId') || ''
     const skip = (page - 1) * limit
 
-    const where: any = {}
-    if (kategori) where.kategori = kategori
+    const where: Prisma.DokumentasiWhereInput = {}
+    if (kategori) where.kategori = kategori as KategoriDokumentasi
     if (kegiatanId) where.kegiatanId = kegiatanId
 
     const [data, total] = await Promise.all([

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
+import type { Prisma } from '@prisma/client'
 import { auth } from '@/lib/auth'
 import { ITEMS_PER_PAGE } from '@/lib/constants'
 
@@ -13,7 +14,7 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    const role = (session.user as any).role
+    const role = session.user.role
     if (role !== 'SUPER_ADMIN') {
       return NextResponse.json(
         { success: false, data: null, message: 'Forbidden', error: 'Insufficient permissions' },
@@ -27,7 +28,7 @@ export async function GET(request: NextRequest) {
     const search = searchParams.get('search') || ''
     const skip = (page - 1) * limit
 
-    const where: any = {}
+    const where: Prisma.UserWhereInput = {}
     if (search) {
       where.OR = [
         { name: { contains: search, mode: 'insensitive' } },
@@ -83,7 +84,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const role = (session.user as any).role
+    const role = session.user.role
     if (role !== 'SUPER_ADMIN') {
       return NextResponse.json(
         { success: false, data: null, message: 'Forbidden', error: 'Insufficient permissions' },

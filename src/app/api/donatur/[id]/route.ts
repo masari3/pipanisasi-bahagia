@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
+import type { Prisma } from '@prisma/client'
 import { auth } from '@/lib/auth'
 
 export async function GET(
@@ -7,6 +8,14 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await auth()
+    if (!session?.user) {
+      return NextResponse.json(
+        { success: false, data: null, message: 'Unauthorized', error: 'Authentication required' },
+        { status: 401 }
+      )
+    }
+
     const { id } = await params
     const donatur = await prisma.donatur.findUnique({
       where: { id },
@@ -64,7 +73,7 @@ export async function PUT(
     const body = await request.json()
     const { nama, email, phone, alamat } = body
 
-    const data: any = {}
+    const data: Prisma.DonaturUncheckedUpdateInput = {}
     if (nama !== undefined) data.nama = nama
     if (email !== undefined) data.email = email
     if (phone !== undefined) data.phone = phone

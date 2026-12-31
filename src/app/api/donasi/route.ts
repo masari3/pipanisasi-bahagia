@@ -1,10 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
+import type { Prisma, StatusDonasi } from '@prisma/client'
 import { auth } from '@/lib/auth'
 import { ITEMS_PER_PAGE } from '@/lib/constants'
 
 export async function GET(request: NextRequest) {
   try {
+    const session = await auth()
+    if (!session?.user) {
+      return NextResponse.json(
+        { success: false, data: null, message: 'Unauthorized', error: 'Authentication required' },
+        { status: 401 }
+      )
+    }
+
     const { searchParams } = new URL(request.url)
     const page = parseInt(searchParams.get('page') || '1')
     const limit = parseInt(searchParams.get('limit') || String(ITEMS_PER_PAGE))
@@ -16,9 +25,9 @@ export async function GET(request: NextRequest) {
     const nominalMax = searchParams.get('nominalMax') || ''
     const skip = (page - 1) * limit
 
-    const where: any = {}
+    const where: Prisma.DonasiWhereInput = {}
     if (kegiatanId) where.kegiatanId = kegiatanId
-    if (status) where.status = status
+    if (status) where.status = status as StatusDonasi
     if (tanggalMulai || tanggalAkhir) {
       where.tanggal = {}
       if (tanggalMulai) where.tanggal.gte = new Date(tanggalMulai)
@@ -61,6 +70,21 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const session = await auth()
+    if (!session?.user) {
+      return NextResponse.json(
+        { success: false, data: null, message: 'Unauthorized', error: 'Authentication required' },
+        { status: 401 }
+      )
+    }
+
+    if (!['SUPER_ADMIN', 'ADMIN', 'BENDAHARA'].includes(session.user.role ?? '')) {
+      return NextResponse.json(
+        { success: false, data: null, message: 'Forbidden', error: 'Insufficient permissions' },
+        { status: 403 }
+      )
+    }
+
     const body = await request.json()
     const { kegiatanId, namaDonatur, donaturId, nominal, metode, bank, rekening, buktiUrl, keterangan } = body
 

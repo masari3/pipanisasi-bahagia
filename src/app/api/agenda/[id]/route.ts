@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
+import type { Prisma } from '@prisma/client'
 import { auth } from '@/lib/auth'
 
 export async function GET(
@@ -7,6 +8,14 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await auth()
+    if (!session?.user) {
+      return NextResponse.json(
+        { success: false, data: null, message: 'Unauthorized', error: 'Authentication required' },
+        { status: 401 }
+      )
+    }
+
     const { id } = await params
     const agenda = await prisma.agenda.findUnique({
       where: { id },
@@ -61,7 +70,7 @@ export async function PUT(
     const body = await request.json()
     const { judul, tanggal, waktuMulai, waktuSelesai, lokasi, deskripsi, status: newStatus, penanggungJawab } = body
 
-    const data: any = {}
+    const data: Prisma.AgendaUncheckedUpdateInput = {}
     if (judul !== undefined) data.judul = judul
     if (tanggal !== undefined) data.tanggal = new Date(tanggal)
     if (waktuMulai !== undefined) data.waktuMulai = waktuMulai ? new Date(waktuMulai) : null
