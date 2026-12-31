@@ -1,360 +1,228 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  Droplets,
-  Heart,
-  Users,
-  FolderKanban,
-  Wallet,
-  ArrowRight,
-  MapPin,
-  Calendar,
-  Loader2,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { formatRupiah, formatDate } from "@/lib/utils";
+import { ArrowRight, ArrowUpRight, Camera, Droplets, FileText, Heart, Loader2, MapPin, Users } from "lucide-react";
+import { formatDate, formatRupiah } from "@/lib/utils";
 
 interface Kegiatan {
-  id: string;
-  kodeKegiatan: string;
-  namaKegiatan: string;
-  slug: string;
-  jenisKegiatan: string;
-  deskripsi: string | null;
-  lokasi: string;
-  tanggalMulai: string | null;
-  tanggalSelesai: string | null;
-  status: string;
-  targetDana: number | null;
-  danaTerkumpul: number;
-  jumlahPenerimaManfaat: number | null;
-  _count: { donasis: number };
+  id: string; namaKegiatan: string; slug: string; lokasi: string;
+  status: string; targetDana: number | null; danaTerkumpul: number;
+  jumlahPenerimaManfaat: number | null; _count: { donasis: number };
+}
+interface Dokumentasi {
+  id: string; judul: string; deskripsi: string | null; tanggal: string;
+  kategori: string; kegiatan: { namaKegiatan: string; slug: string } | null;
 }
 
-interface Stats {
-  totalKegiatan: number;
-  totalDana: number;
-  totalPenerima: number;
-  totalDonasi: number;
-}
+const btnPrimary =
+  "inline-flex items-center justify-center gap-2 rounded-full bg-[#e4572e] px-7 py-3.5 text-sm font-bold text-white transition hover:-translate-y-px hover:bg-[#c7431f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f2a65a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#07332f]";
+const btnGhost =
+  "inline-flex items-center justify-center gap-2 rounded-full border border-white/50 px-7 py-3.5 text-sm font-bold text-white transition hover:-translate-y-px hover:bg-white hover:text-[#07332f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#07332f]";
 
 export default function PublicHomePage() {
-  const [kegiatanList, setKegiatanList] = useState<Kegiatan[]>([]);
-  const [stats, setStats] = useState<Stats>({
-    totalKegiatan: 0,
-    totalDana: 0,
-    totalPenerima: 0,
-    totalDonasi: 0,
-  });
+  const [kegiatan, setKegiatan] = useState<Kegiatan[]>([]);
+  const [dokumentasi, setDokumentasi] = useState<Dokumentasi[]>([]);
+  const [totalKegiatan, setTotalKegiatan] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchData = async () => {
+    let alive = true;
+    (async () => {
       try {
-        const res = await fetch("/api/public/kegiatan?limit=6");
-        const json = await res.json();
-        if (json.success) {
-          setKegiatanList(json.data);
-          setStats({
-            totalKegiatan: json.pagination.total,
-            totalDana: json.data.reduce(
-              (sum: number, k: Kegiatan) => sum + k.danaTerkumpul,
-              0
-            ),
-            totalPenerima: json.data.reduce(
-              (sum: number, k: Kegiatan) => sum + (k.jumlahPenerimaManfaat || 0),
-              0
-            ),
-            totalDonasi: json.data.reduce(
-              (sum: number, k: Kegiatan) => sum + (k._count?.donasis || 0),
-              0
-            ),
-          });
-        }
-      } catch (error) {
-        console.error("Failed to fetch data:", error);
+        const [kRes, dRes] = await Promise.all([
+          fetch("/api/public/kegiatan?limit=6"),
+          fetch("/api/public/dokumentasi?limit=4"),
+        ]);
+        const k = await kRes.json();
+        const d = await dRes.json();
+        if (!alive) return;
+        if (k.success) { setKegiatan(k.data); setTotalKegiatan(k.pagination.total); }
+        if (d.success) setDokumentasi(d.data);
+      } catch (e) {
+        console.error("Gagal memuat beranda:", e);
       } finally {
-        setLoading(false);
+        if (alive) setLoading(false);
       }
-    };
-
-    fetchData();
+    })();
+    return () => { alive = false; };
   }, []);
 
-  const aktifKegiatan = kegiatanList.filter((k) => k.status === "AKTIF");
-  const latestKegiatan = kegiatanList.slice(0, 3);
+  const totalDana = kegiatan.reduce((s, k) => s + k.danaTerkumpul, 0);
+  const totalPenerima = kegiatan.reduce((s, k) => s + (k.jumlahPenerimaManfaat || 0), 0);
+  const totalDonasi = kegiatan.reduce((s, k) => s + (k._count?.donasis || 0), 0);
+  const aktif = kegiatan.filter((k) => k.status === "AKTIF" || k.status === "PELAKSANAAN" || k.status === "PENGGALANGAN_DANA");
+  const tampil = (aktif.length ? aktif : kegiatan).slice(0, 3);
 
-  function statusBadge(status: string) {
-    const map: Record<string, "success" | "default" | "warning" | "destructive"> = {
-      AKTIF: "success",
-      SELESAI: "default",
-      DRAFT: "warning",
-    };
-    return map[status] || "default";
-  }
+  const stats = [
+    { label: "Kegiatan pipanisasi & sumur", value: String(totalKegiatan) },
+    { label: "Dana terkumpul terverifikasi", value: formatRupiah(totalDana) },
+    { label: "Penerima manfaat", value: totalPenerima.toLocaleString("id-ID") },
+    { label: "Donasi masuk", value: totalDonasi.toLocaleString("id-ID") },
+  ];
 
   return (
-    <div className="space-y-0">
-      <section className="relative bg-gradient-to-br from-[#0d4b4f] via-[#0a3d40] to-[#1a7a80] text-white overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-10 left-10 h-64 w-64 rounded-full bg-white/20 blur-3xl" />
-          <div className="absolute bottom-10 right-10 h-96 w-96 rounded-full bg-accent-orange/20 blur-3xl" />
-        </div>
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:py-36">
-          <div className="max-w-3xl">
-            <Badge className="mb-4 bg-white/10 text-white border-white/20 hover:bg-white/20">
-              <Droplets className="h-3 w-3 mr-1" />
-              Pipanisasi Bahagia
-            </Badge>
-            <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold leading-tight mb-6">
-              Air Bersih untuk{" "}
-              <span className="text-accent-orange">Semua</span>
-            </h1>
-            <p className="text-lg sm:text-xl text-white/80 mb-8 leading-relaxed">
-              Mengalirkan Air, Mengalirkan Pahala. Bersama kita wujudkan akses air bersih
-              bagi masyarakat yang membutuhkan.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Link href="/proyek">
-                <Button size="lg" className="gradient-accent text-white shadow-accent-lg">
-                  <Heart className="h-5 w-5" />
-                  Donasi Sekarang
-                </Button>
-              </Link>
-              <Link href="/proyek">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="border-white/30 text-white hover:bg-white/10"
-                >
-                  Lihat Kegiatan
-                  <ArrowRight className="h-5 w-5" />
-                </Button>
-              </Link>
-            </div>
+    <div className="bg-[#f4f7f5] text-[#14201d]">
+      {/* HERO */}
+      <section className="bg-[#07332f] text-[#f4f7f5]">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+          <p className="mb-6 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#f2a65a]">
+            <Droplets className="h-4 w-4" /> Pipanisasi Bahagia
+          </p>
+          <h1 className="max-w-3xl font-display text-4xl leading-[1.08] font-semibold sm:text-6xl">
+            Air bersih, <em className="text-[#f2a65a]">mengalir sampai rumah.</em>
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/75">
+            Mengalirkan air, mengalirkan pahala. Kami membangun pipanisasi dan sumur
+            untuk masjid dan warga yang kesulitan air bersih — dan setiap rupiah
+            donasi Anda tercatat, terverifikasi, dan terlaporkan.
+          </p>
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <Link href="/proyek" className={btnPrimary}><Heart className="h-4 w-4" /> Donasi Sekarang</Link>
+            <Link href="/proyek" className={btnGhost}>Lihat Kegiatan <ArrowRight className="h-4 w-4" /></Link>
           </div>
+          <dl className="mt-16 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-white/15 pt-10 lg:grid-cols-4">
+            {stats.map((s) => (
+              <div key={s.label}>
+                <dd className="font-display text-3xl font-semibold sm:text-4xl">{loading ? "—" : s.value}</dd>
+                <dt className="mt-1 text-sm text-white/60">{s.label}</dt>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      <section className="py-12 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 -mt-16 relative z-10">
-            {[
-              {
-                label: "Total Kegiatan",
-                value: stats.totalKegiatan.toLocaleString("id-ID"),
-                icon: FolderKanban,
-                color: "bg-blue-500",
-              },
-              {
-                label: "Total Dana Terkumpul",
-                value: formatRupiah(stats.totalDana),
-                icon: Wallet,
-                color: "bg-emerald-500",
-              },
-              {
-                label: "Penerima Manfaat",
-                value: stats.totalPenerima.toLocaleString("id-ID"),
-                icon: Users,
-                color: "bg-purple-500",
-              },
-              {
-                label: "Donasi Diterima",
-                value: stats.totalDonasi.toLocaleString("id-ID"),
-                icon: Heart,
-                color: "bg-pink-500",
-              },
-            ].map((stat) => (
-              <Card key={stat.label} className="shadow-lg">
-                <CardContent className="p-4 sm:p-6">
-                  <div className="flex items-center gap-3">
-                    <div className={`${stat.color} p-2.5 rounded-xl text-white`}>
-                      <stat.icon className="h-5 w-5" />
+      {/* KEGIATAN */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0e7490]">Kegiatan</p>
+            <h2 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">Sedang berjalan, menunggu uluran Anda</h2>
+          </div>
+          <Link href="/proyek" className="inline-flex items-center gap-1 text-sm font-bold text-[#07332f] underline decoration-[#e4572e] decoration-2 underline-offset-4 hover:text-[#c7431f]">
+            Semua kegiatan <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        </div>
+        {loading ? (
+          <p className="flex items-center gap-2 py-12 text-[#5b6b66]"><Loader2 className="h-5 w-5 animate-spin" /> Memuat kegiatan…</p>
+        ) : tampil.length === 0 ? (
+          <p className="py-12 text-[#5b6b66]">Belum ada kegiatan yang dipublikasikan.</p>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-3">
+            {tampil.map((k) => {
+              const pct = k.targetDana ? Math.min(100, Math.round((k.danaTerkumpul / k.targetDana) * 100)) : 0;
+              return (
+                <Link key={k.id} href={`/proyek/${k.slug}`} className="group flex flex-col rounded-2xl border border-[#d8e2dd] bg-white p-6 transition hover:-translate-y-1 hover:border-[#07332f] hover:shadow-[0_16px_40px_-20px_rgba(7,51,47,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e7490]">
+                  <p className="flex items-center gap-1.5 text-sm text-[#5b6b66]"><MapPin className="h-4 w-4 text-[#e4572e]" /> {k.lokasi}</p>
+                  <h3 className="mt-3 font-display text-xl leading-snug font-semibold group-hover:text-[#0e7490]">{k.namaKegiatan}</h3>
+                  <div className="mt-auto pt-8">
+                    <div className="flex items-baseline justify-between text-sm">
+                      <span className="font-bold text-[#07332f]">{formatRupiah(k.danaTerkumpul)}</span>
+                      <span className="text-[#5b6b66]">{pct}% dari {k.targetDana ? formatRupiah(k.targetDana) : "target"}</span>
                     </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">{stat.label}</p>
-                      <p className="text-lg font-bold text-foreground">{stat.value}</p>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#e4ece8]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Progress donasi ${k.namaKegiatan}`}>
+                      <div className="h-full rounded-full bg-[#e4572e]" style={{ width: `${pct}%` }} />
                     </div>
+                    <p className="mt-3 flex items-center gap-1.5 text-sm text-[#5b6b66]"><Users className="h-4 w-4" /> {k.jumlahPenerimaManfaat?.toLocaleString("id-ID") ?? "—"} penerima manfaat</p>
                   </div>
-                </CardContent>
-              </Card>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* CARA KERJA */}
+      <section className="border-y border-[#d8e2dd] bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0e7490]">Cara kerja</p>
+          <h2 className="mt-2 max-w-2xl font-display text-3xl font-semibold sm:text-4xl">Dari donasi Anda sampai air mengalir</h2>
+          <ol className="mt-12 grid gap-10 md:grid-cols-3">
+            {[
+              ["01", "Survei & proposal", "Tim memetakan kebutuhan air, menyusun proposal dan RAB yang bisa Anda baca sebelum berdonasi."],
+              ["02", "Pembangunan terdokumentasi", "Pengerjaan pipanisasi dan sumur didokumentasikan bertahap, dari pengeboran sampai serah terima."],
+              ["03", "Laporan terbuka", "Dana masuk, pengeluaran, dan sisa saldo dilaporkan per kegiatan. Tidak ada angka yang disembunyikan."],
+            ].map(([no, judul, isi]) => (
+              <li key={no} className="border-t-2 border-[#07332f] pt-5">
+                <span className="font-display text-lg font-semibold text-[#e4572e]">{no}</span>
+                <h3 className="mt-2 text-lg font-bold">{judul}</h3>
+                <p className="mt-2 leading-relaxed text-[#43534d]">{isi}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* DOKUMENTASI */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0e7490]">Dokumentasi</p>
+            <h2 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">Bukti dari lapangan</h2>
+          </div>
+          <Link href="/galeri" className="inline-flex items-center gap-1 text-sm font-bold text-[#07332f] underline decoration-[#e4572e] decoration-2 underline-offset-4 hover:text-[#c7431f]">
+            Galeri lengkap <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        </div>
+        {dokumentasi.length === 0 ? (
+          <p className="text-[#5b6b66]">Dokumentasi terbaru akan tampil di sini.</p>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {dokumentasi.map((d) => (
+              <article key={d.id} className="rounded-2xl border border-[#d8e2dd] bg-white p-5">
+                <Camera className="h-5 w-5 text-[#0e7490]" />
+                <h3 className="mt-3 font-bold leading-snug">{d.judul}</h3>
+                {d.deskripsi && <p className="mt-1.5 text-sm leading-relaxed text-[#43534d]">{d.deskripsi}</p>}
+                <p className="mt-4 text-xs font-semibold tracking-wide text-[#5b6b66] uppercase">
+                  {d.kegiatan?.namaKegiatan} · {formatDate(d.tanggal)}
+                </p>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* TRANSPARANSI + FAQ */}
+      <section className="border-t border-[#d8e2dd] bg-white">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-2 lg:px-8">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0e7490]">Transparansi</p>
+            <h2 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">Amanah Anda, kami jaga datanya</h2>
+            <p className="mt-4 leading-relaxed text-[#43534d]">
+              Setiap donasi yang terverifikasi masuk ke laporan kegiatan. Pengeluaran
+              dicatat per kategori dan bisa ditelusuri dari halaman detail kegiatan,
+              lengkap dengan RAB dan dokumentasinya.
+            </p>
+            <Link href="/tentang" className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#07332f] px-6 py-3 text-sm font-bold text-[#07332f] transition hover:bg-[#07332f] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e7490]">
+              <FileText className="h-4 w-4" /> Tentang & laporan kami
+            </Link>
+          </div>
+          <div className="divide-y divide-[#d8e2dd] border-y border-[#d8e2dd]">
+            {[
+              ["Ke mana donasi saya disalurkan?", "Ke kegiatan yang Anda pilih. Progress, RAB, dokumentasi, dan laporan keuangan kegiatan tersebut bisa Anda pantau dari halaman detailnya."],
+              ["Apakah donasi saya tercatat?", "Ya. Donasi yang terverifikasi tercatat atas nama Anda (atau anonim bila Anda memilih) dan masuk ke total dana terkumpul kegiatan."],
+              ["Bisakah saya melihat laporan keuangannya?", "Bisa. Setiap kegiatan menampilkan ringkasan dana masuk, pengeluaran, dan sisa saldo yang diperbarui dari data transaksi terverifikasi."],
+            ].map(([q, a]) => (
+              <details key={q} className="group py-5">
+                <summary className="cursor-pointer list-none font-bold marker:hidden hover:text-[#c7431f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e7490]">{q}</summary>
+                <p className="mt-2 leading-relaxed text-[#43534d]">{a}</p>
+              </details>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="py-16 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-3">
-              Kegiatan Terbaru
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Pantau kegiatan pipanisasi yang sedang berlangsung dan telah selesai
-            </p>
-          </div>
-
-          {loading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            </div>
-          ) : latestKegiatan.length === 0 ? (
-            <p className="text-center text-muted-foreground py-12">
-              Belum ada kegiatan
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {latestKegiatan.map((kegiatan) => {
-                const progress = kegiatan.targetDana
-                  ? Math.round((kegiatan.danaTerkumpul / kegiatan.targetDana) * 100)
-                  : 0;
-                return (
-                  <Link key={kegiatan.id} href={`/kegiatan/${kegiatan.slug}`}>
-                    <Card className="h-full hover:shadow-lg transition-shadow cursor-pointer group">
-                      <div className="h-48 bg-gradient-to-br from-[#0d4b4f] to-[#1a7a80] rounded-t-xl flex items-center justify-center">
-                        <Droplets className="h-16 w-16 text-white/30 group-hover:text-white/50 transition-colors" />
-                      </div>
-                      <CardContent className="p-5">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Badge variant={statusBadge(kegiatan.status)}>
-                            {kegiatan.status}
-                          </Badge>
-                          <Badge variant="outline">{kegiatan.jenisKegiatan}</Badge>
-                        </div>
-                        <h3 className="font-semibold text-lg mb-2 group-hover:text-primary transition-colors">
-                          {kegiatan.namaKegiatan}
-                        </h3>
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
-                          <MapPin className="h-3.5 w-3.5" />
-                          {kegiatan.lokasi}
-                        </div>
-                        {kegiatan.targetDana && (
-                          <div className="space-y-2">
-                            <Progress value={progress} />
-                            <div className="flex justify-between text-xs text-muted-foreground">
-                              <span>{formatRupiah(kegiatan.danaTerkumpul)}</span>
-                              <span>{formatRupiah(kegiatan.targetDana)}</span>
-                            </div>
-                          </div>
-                        )}
-                      </CardContent>
-                    </Card>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-
-          <div className="text-center mt-8">
-            <Link href="/proyek">
-              <Button variant="outline" size="lg">
-                Lihat Semua Kegiatan
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {aktifKegiatan.length > 0 && (
-        <section className="py-16 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-3">
-                Kegiatan Aktif
-              </h2>
-              <p className="text-muted-foreground">
-                Donasi Anda sangat berarti untuk kegiatan ini
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {aktifKegiatan.slice(0, 4).map((kegiatan) => {
-                const progress = kegiatan.targetDana
-                  ? Math.round((kegiatan.danaTerkumpul / kegiatan.targetDana) * 100)
-                  : 0;
-                return (
-                  <Link key={kegiatan.id} href={`/kegiatan/${kegiatan.slug}`}>
-                    <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-                      <CardContent className="p-6">
-                        <div className="flex items-start justify-between mb-4">
-                          <div>
-                            <Badge variant="success" className="mb-2">Aktif</Badge>
-                            <h3 className="font-semibold text-lg">{kegiatan.namaKegiatan}</h3>
-                            <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
-                              <MapPin className="h-3.5 w-3.5" />
-                              {kegiatan.lokasi}
-                            </p>
-                          </div>
-                          {kegiatan.jumlahPenerimaManfaat && (
-                            <div className="text-right">
-                              <p className="text-xs text-muted-foreground">Penerima</p>
-                              <p className="text-lg font-bold text-primary">
-                                {kegiatan.jumlahPenerimaManfaat}
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                        {kegiatan.targetDana && (
-                          <div className="space-y-2">
-                            <div className="flex justify-between text-sm">
-                              <span className="text-muted-foreground">Progress</span>
-                              <span className="font-medium">{progress}%</span>
-                            </div>
-                            <Progress value={progress} color="success" />
-                            <div className="flex justify-between text-xs text-muted-foreground">
-                              <span>Terkumpul: {formatRupiah(kegiatan.danaTerkumpul)}</span>
-                              <span>Target: {formatRupiah(kegiatan.targetDana)}</span>
-                            </div>
-                          </div>
-                        )}
-                        <Button className="w-full mt-4" size="sm">
-                          <Heart className="h-4 w-4" />
-                          Donasi
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section className="py-16 bg-gradient-to-br from-[#0d4b4f] to-[#1a7a80] text-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <Heart className="h-12 w-12 mx-auto mb-6 text-accent-orange" />
-          <h2 className="text-2xl sm:text-3xl font-bold mb-4">
-            Bantu Sebarkan Kebaikan
-          </h2>
-          <p className="text-lg text-white/80 mb-8 max-w-2xl mx-auto">
-            Setiap donasi yang Anda berikan akan membantu masyarakat mendapatkan akses
-            air bersih yang layak. Bersama kita bisa membuat perubahan.
+      {/* CTA */}
+      <section className="bg-[#07332f] text-[#f4f7f5]">
+        <div className="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 lg:px-8">
+          <h2 className="font-display text-3xl font-semibold sm:text-5xl">Satu pipa hari ini, <em className="text-[#f2a65a]">pahala mengalir selamanya.</em></h2>
+          <p className="mx-auto mt-5 max-w-2xl text-lg text-white/75">
+            Pilih kegiatan yang sedang berjalan dan jadilah bagian dari air bersih
+            yang sampai ke rumah-rumah yang membutuhkan.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/proyek">
-              <Button size="lg" className="gradient-accent text-white shadow-accent-lg">
-                <Heart className="h-5 w-5" />
-                Donasi Sekarang
-              </Button>
-            </Link>
-            <Link href="/tentang">
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-white/30 text-white hover:bg-white/10"
-              >
-                Pelajari Lebih Lanjut
-              </Button>
-            </Link>
+          <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+            <Link href="/proyek" className={btnPrimary}><Heart className="h-4 w-4" /> Donasi Sekarang</Link>
+            <Link href="/tentang" className={btnGhost}>Pelajari Lebih Lanjut</Link>
           </div>
         </div>
       </section>
