@@ -85,24 +85,16 @@ export default function UsersPage() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
-  const userRole = (session?.user as any)?.role;
-  if (userRole !== "SUPER_ADMIN") {
-    return (
-      <div className="flex flex-col items-center justify-center py-24 text-muted-foreground">
-        <Shield className="h-12 w-12 mb-4 opacity-50" />
-        <p>Hanya Super Admin yang dapat mengakses halaman ini</p>
-      </div>
-    );
-  }
-
+  const userRole = session?.user?.role;
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search), 300);
     return () => clearTimeout(timer);
   }, [search]);
 
   useEffect(() => {
-    fetchUsers(1);
-  }, [debouncedSearch]);
+    if (userRole === "SUPER_ADMIN") fetchUsers(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedSearch, userRole]);
 
   const fetchUsers = async (page: number = 1) => {
     setLoading(true);
@@ -125,6 +117,15 @@ export default function UsersPage() {
       setLoading(false);
     }
   };
+
+  if (userRole !== "SUPER_ADMIN") {
+    return (
+      <div className="flex flex-col items-center justify-center py-24 text-muted-foreground">
+        <Shield className="h-12 w-12 mb-4 opacity-50" />
+        <p>Hanya Super Admin yang dapat mengakses halaman ini</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

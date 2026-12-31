@@ -120,7 +120,7 @@ export default function LaporanDetailPage() {
         const json = await res.json();
         if (json.success) {
           setKegiatanList(
-            json.data.map((k: any) => ({
+            json.data.map((k: { id: string; namaKegiatan: string; kodeKegiatan: string }) => ({
               id: k.id,
               namaKegiatan: k.namaKegiatan,
               kodeKegiatan: k.kodeKegiatan,
@@ -205,7 +205,7 @@ export default function LaporanDetailPage() {
               formatRupiah(item.total),
             ]),
           });
-          y = (doc as any).lastAutoTable.finalY + 10;
+          y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 10;
         }
 
         if (keuangan.pengeluaranPerKategori.length > 0) {

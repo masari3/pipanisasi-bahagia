@@ -72,7 +72,7 @@ export function exportToPDF(options: ExportOptions) {
   
   // Footer
   if (footer) {
-    const finalY = (doc as any).lastAutoTable?.finalY || startY + 20;
+    const finalY = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable?.finalY || startY + 20;
     let y = finalY + 10;
     
     doc.setFontSize(9);
@@ -161,7 +161,7 @@ export function generateLaporanPDF(data: {
   });
   
   // Dana Keluar
-  const afterMasuk = (doc as any).lastAutoTable.finalY + 10;
+  const afterMasuk = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 10;
   doc.setFontSize(12);
   doc.setFont('helvetica', 'bold');
   doc.text('DANA KELUAR', 14, afterMasuk);
@@ -179,7 +179,7 @@ export function generateLaporanPDF(data: {
   });
   
   // Saldo
-  const afterKeluar = (doc as any).lastAutoTable.finalY + 10;
+  const afterKeluar = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 10;
   doc.setFontSize(12);
   doc.setFont('helvetica', 'bold');
   doc.text('SALDO', 14, afterKeluar);
