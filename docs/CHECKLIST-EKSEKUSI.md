@@ -8,18 +8,18 @@ Status menu mengikuti Prompt_NextJS_Pipanisasi.md (24 menu) dan docs/blueprints/
 - [x] Menu 2 Authentication, reset password, profil
 - [x] Menu 3 Dashboard statistik dari database
 - [x] Menu 4 Data kegiatan (CRUD, arsip, pemulihan)
-- [x] Menu 5 Proposal kegiatan (versi, revisi, lampiran privat) — perlu verifikasi test dengan DB test terisolasi
+- [x] Menu 5 Proposal kegiatan (versi, revisi, lampiran privat) — terverifikasi test DB terisolasi 2026-12-31 (73 test lolos)
 
 ## Keputusan lokal tertunda (sebelum commit berikutnya)
-- [ ] Review sisa perubahan lokal: lang="id", overlay drawer di admin-layout, tombol Menu di bottom nav, hapus file CACHED, docs/blueprints/ui-shell.md
-- [ ] Commit sisa perubahan lokal tersebut atau buang (backup: ~/pipanisasi-local-backup-20261231.patch, stash@{0})
+- [x] Review sisa perubahan lokal: lang="id", overlay drawer di admin-layout, tombol Menu di bottom nav, hapus file CACHED, docs/blueprints/ui-shell.md
+- [x] Commit sisa perubahan lokal tersebut (cd1ac94; backup patch + stash tetap disimpan)
 
-## Fondasi kualitas (kerjakan sebelum menu baru)
-- [ ] Siapkan database test terisolasi agar test auth/dashboard/kegiatan/proposal aman dijalankan
-- [ ] Sepakati baseline migration Prisma sebelum deploy (risiko P3005, lihat docs/blueprints/proposal-kegiatan.md)
-- [ ] Turunkan lint error (baseline 133 error, 62 warning), mulai dari rules-of-hooks di komponen ui dan any di export-pdf
-- [ ] Audit keamanan API: /api/donasi belum terdeteksi cek sesi; periksa role/transition semua route mutasi
-- [ ] Tambah script test gabungan dan CI (lint + tsc + test)
+## Fondasi kualitas (kerjakan sebelum menu baru) — selesai 2026-12-31
+- [x] Siapkan database test terisolasi agar test auth/dashboard/kegiatan/proposal aman dijalankan (`npm run test:db:setup`, database pipanisasi_bahagia_test)
+- [x] Sepakati baseline migration Prisma sebelum deploy (docs/BASELINE-MIGRATION.md; DB lokal utama masih kosong, prosedur P3005 terdokumentasi)
+- [x] Turunkan lint error (133 -> 18 error, 62 -> 60 warning; sisa 18 adalah react-hooks di halaman menu 6+ dan dibersihkan per menu)
+- [x] Audit keamanan API: semua route non-publik kini wajib sesi; POST /api/donasi wajib role SUPER_ADMIN/ADMIN/BENDAHARA
+- [x] Tambah script test gabungan dan CI (`npm run test:all`, .github/workflows/ci.yml; 73 test lolos, tsc bersih)
 
 ## Menu berikutnya (urutan Prompt_NextJS_Pipanisasi.md)
 - [ ] Menu 6 RAB dan item RAB
