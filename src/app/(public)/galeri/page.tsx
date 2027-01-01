@@ -79,7 +79,8 @@ export default function PublicGaleriPage() {
   };
 
   useEffect(() => {
-    fetchGallery(1);
+    const timer = window.setTimeout(() => { void fetchGallery(1); }, 0);
+    return () => window.clearTimeout(timer);
   }, [kategori]);
 
   const openLightbox = (index: number) => setLightboxIndex(index);

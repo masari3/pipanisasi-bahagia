@@ -108,7 +108,8 @@ export default function ArsipPage() {
   };
 
   useEffect(() => {
-    fetchArsip(1);
+    const timer = window.setTimeout(() => { void fetchArsip(1); }, 0);
+    return () => window.clearTimeout(timer);
   }, [statusFilter, yearFilter, search]);
 
   const handleRestore = async () => {

@@ -130,7 +130,8 @@ export default function SettingsPage() {
   }, [profileForm, router]);
 
   useEffect(() => {
-    fetchProfile();
+    const timer = window.setTimeout(() => { void fetchProfile(); }, 0);
+    return () => window.clearTimeout(timer);
   }, [fetchProfile]);
 
   async function onSubmitProfile(data: ProfileForm) {

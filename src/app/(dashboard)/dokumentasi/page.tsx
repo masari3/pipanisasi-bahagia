@@ -88,7 +88,8 @@ export default function DokumentasiPage() {
   }, [kategoriFilter]);
 
   useEffect(() => {
-    fetchDokumentasi(1);
+    const timer = window.setTimeout(() => { void fetchDokumentasi(1); }, 0);
+    return () => window.clearTimeout(timer);
   }, [fetchDokumentasi]);
 
   const handleDelete = async (id: string) => {

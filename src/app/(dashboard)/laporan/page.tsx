@@ -122,7 +122,8 @@ export default function LaporanPage() {
   };
 
   useEffect(() => {
-    fetchLaporan(1);
+    const timer = window.setTimeout(() => { void fetchLaporan(1); }, 0);
+    return () => window.clearTimeout(timer);
   }, [activeTab, statusFilter]);
 
   const filteredData = data.filter((item) => {

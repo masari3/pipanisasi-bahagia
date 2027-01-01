@@ -214,7 +214,8 @@ export default function KegiatanDetailPage() {
   }, [id, router]);
 
   useEffect(() => {
-    fetchData();
+    const timer = window.setTimeout(() => { void fetchData(); }, 0);
+    return () => window.clearTimeout(timer);
   }, [fetchData]);
 
   if (loading || !data) return <DetailSkeleton />;

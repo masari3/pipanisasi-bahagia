@@ -83,7 +83,8 @@ export default function PublicKegiatanPage() {
   };
 
   useEffect(() => {
-    fetchKegiatan(1);
+    const timer = window.setTimeout(() => { void fetchKegiatan(1); }, 0);
+    return () => window.clearTimeout(timer);
   }, [statusFilter]);
 
   useEffect(() => {

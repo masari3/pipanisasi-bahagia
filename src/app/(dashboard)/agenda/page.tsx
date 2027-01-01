@@ -85,7 +85,8 @@ export default function AgendaPage() {
   }, [statusFilter]);
 
   useEffect(() => {
-    fetchAgendas(1);
+    const timer = window.setTimeout(() => { void fetchAgendas(1); }, 0);
+    return () => window.clearTimeout(timer);
   }, [fetchAgendas]);
 
   const filteredAgendas = agendas.filter((a) =>

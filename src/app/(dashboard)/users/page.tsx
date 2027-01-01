@@ -85,17 +85,6 @@ export default function UsersPage() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
-  const userRole = session?.user?.role;
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(search), 300);
-    return () => clearTimeout(timer);
-  }, [search]);
-
-  useEffect(() => {
-    if (userRole === "SUPER_ADMIN") fetchUsers(1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearch, userRole]);
-
   const fetchUsers = async (page: number = 1) => {
     setLoading(true);
     try {
@@ -117,6 +106,20 @@ export default function UsersPage() {
       setLoading(false);
     }
   };
+
+  const userRole = session?.user?.role;
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    if (userRole !== "SUPER_ADMIN") return;
+    const timer = window.setTimeout(() => { void fetchUsers(1); }, 0);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedSearch, userRole]);
+
 
   if (userRole !== "SUPER_ADMIN") {
     return (

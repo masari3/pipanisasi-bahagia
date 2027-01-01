@@ -129,20 +129,7 @@ export default function DonasiPage() {
   const [showFilters, setShowFilters] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(search), 300);
-    return () => clearTimeout(timer);
-  }, [search]);
-
-  useEffect(() => {
-    fetchKegiatanList();
-  }, []);
-
-  useEffect(() => {
-    fetchDonasi(1);
-  }, [debouncedSearch, filterKegiatan, filterStatus, filterMetode, filterTanggalMulai, filterTanggalAkhir]);
-
-  const fetchKegiatanList = async () => {
+  const fetchKegiatanList = useCallback(async () => {
     try {
       const res = await fetch("/api/kegiatan?limit=100");
       const json = await res.json();
@@ -152,7 +139,7 @@ export default function DonasiPage() {
     } catch (error) {
       console.error("Failed to fetch kegiatan:", error);
     }
-  };
+  }, []);
 
   const fetchDonasi = useCallback(async (page: number = 1) => {
     setLoading(true);
@@ -164,6 +151,7 @@ export default function DonasiPage() {
       if (debouncedSearch) params.set("search", debouncedSearch);
       if (filterKegiatan) params.set("kegiatanId", filterKegiatan);
       if (filterStatus) params.set("status", filterStatus);
+      if (filterMetode) params.set("metode", filterMetode);
       if (filterTanggalMulai) params.set("tanggalMulai", filterTanggalMulai);
       if (filterTanggalAkhir) params.set("tanggalAkhir", filterTanggalAkhir);
 
@@ -178,7 +166,7 @@ export default function DonasiPage() {
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, filterKegiatan, filterStatus, filterTanggalMulai, filterTanggalAkhir]);
+  }, [debouncedSearch, filterKegiatan, filterStatus, filterMetode, filterTanggalMulai, filterTanggalAkhir]);
 
   const handleVerify = async (id: string) => {
     setActionLoading(id);
@@ -198,6 +186,23 @@ export default function DonasiPage() {
       setActionLoading(null);
     }
   };
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void fetchKegiatanList(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [fetchKegiatanList]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void fetchDonasi(1); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [fetchDonasi]);
+
+
 
   const handleReject = async (id: string) => {
     if (!confirm("Tolak donasi ini?")) return;

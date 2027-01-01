@@ -130,20 +130,7 @@ export default function PengeluaranPage() {
   const [showFilters, setShowFilters] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(search), 300);
-    return () => clearTimeout(timer);
-  }, [search]);
-
-  useEffect(() => {
-    fetchKegiatanList();
-  }, []);
-
-  useEffect(() => {
-    fetchPengeluaran(1);
-  }, [debouncedSearch, filterKegiatan, filterStatus, filterKategori, filterTanggalMulai, filterTanggalAkhir]);
-
-  const fetchKegiatanList = async () => {
+  const fetchKegiatanList = useCallback(async () => {
     try {
       const res = await fetch("/api/kegiatan?limit=100");
       const json = await res.json();
@@ -153,7 +140,7 @@ export default function PengeluaranPage() {
     } catch (error) {
       console.error("Failed to fetch kegiatan:", error);
     }
-  };
+  }, []);
 
   const fetchPengeluaran = useCallback(async (page: number = 1) => {
     setLoading(true);
@@ -200,6 +187,23 @@ export default function PengeluaranPage() {
       setActionLoading(null);
     }
   };
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void fetchKegiatanList(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [fetchKegiatanList]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void fetchPengeluaran(1); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [fetchPengeluaran]);
+
+
 
   const handleReject = async (id: string) => {
     if (!confirm("Tolak pengeluaran ini?")) return;
